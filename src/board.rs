@@ -67,6 +67,24 @@ pub struct Item {
     /// they follow cropping, rotation and mirroring). They may lie outside the picture.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vanishing: Vec<[f32; 2]>,
+    /// Brightness, contrast and saturation, applied when shown (the file is never changed).
+    #[serde(default, skip_serializing_if = "Adjust::is_neutral")]
+    pub adjust: Adjust,
+}
+
+/// A picture's brightness, contrast and saturation, each -100..=100; 0 changes nothing.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Adjust {
+    pub brightness: i8,
+    pub contrast: i8,
+    pub saturation: i8,
+}
+
+impl Adjust {
+    pub fn is_neutral(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -338,6 +356,7 @@ impl Default for Item {
             caption: String::new(),
             group: None,
             vanishing: Vec::new(),
+            adjust: Adjust::default(),
         }
     }
 }

@@ -670,6 +670,30 @@ const SPANISH: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista de enfoque"),
     ("Compare side by side", "Comparar lado a lado"),
+    ("Adjust…", "Ajustar…"),
+    ("Adjust", "Ajustar"),
+    (
+        "Select a picture to adjust",
+        "Selecciona una imagen para ajustarla",
+    ),
+    ("{} pictures", "{} imágenes"),
+    ("Brightness", "Brillo"),
+    ("Contrast", "Contraste"),
+    ("Saturation", "Saturación"),
+    (
+        "The picture file isn't changed. Ctrl+Z undoes.",
+        "El archivo de la imagen no cambia. Ctrl+Z lo deshace.",
+    ),
+    (
+        "adjust brightness, contrast, saturation",
+        "ajustar brillo, contraste y saturación",
+    ),
+    ("Report a problem…", "Informar de un problema…"),
+    ("Suggest an idea…", "Sugerir una idea…"),
+    (
+        "Opens a short form on GitHub (needs a free GitHub account)",
+        "Abre un formulario corto en GitHub (necesita una cuenta gratuita de GitHub)",
+    ),
     (
         "Include perspective lines",
         "Incluir las líneas de perspectiva",
@@ -1457,6 +1481,30 @@ const CATALAN: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista d'enfocament"),
     ("Compare side by side", "Comparar una al costat de l'altra"),
+    ("Adjust…", "Ajustar…"),
+    ("Adjust", "Ajustar"),
+    (
+        "Select a picture to adjust",
+        "Selecciona una imatge per ajustar-la",
+    ),
+    ("{} pictures", "{} imatges"),
+    ("Brightness", "Brillantor"),
+    ("Contrast", "Contrast"),
+    ("Saturation", "Saturació"),
+    (
+        "The picture file isn't changed. Ctrl+Z undoes.",
+        "El fitxer de la imatge no canvia. Ctrl+Z ho desfà.",
+    ),
+    (
+        "adjust brightness, contrast, saturation",
+        "ajustar brillantor, contrast i saturació",
+    ),
+    ("Report a problem…", "Informar d'un problema…"),
+    ("Suggest an idea…", "Suggerir una idea…"),
+    (
+        "Opens a short form on GitHub (needs a free GitHub account)",
+        "Obre un formulari curt a GitHub (cal un compte gratuït de GitHub)",
+    ),
     (
         "Include perspective lines",
         "Incloure les línies de perspectiva",
@@ -1699,6 +1747,7 @@ mod tests {
             include_str!("app/loupe.rs"),
             include_str!("app/boardfiles.rs"),
             include_str!("app/tools.rs"),
+            include_str!("app/adjust.rs"),
             include_str!("contact.rs"),
             include_str!("app/sorting.rs"),
             include_str!("boardfile.rs"),

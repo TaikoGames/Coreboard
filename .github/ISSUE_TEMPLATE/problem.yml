@@ -1,0 +1,25 @@
+name: Something isn't working
+description: Tell us about a problem with Core Board.
+labels: [problem]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong? Screenshots help a lot (you can paste or drag them in here).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: version
+    attributes:
+      label: Core Board version
+      description: Filled in for you when you use the button in Core Board (Boards window, Ctrl+O).
+  - type: input
+    id: system
+    attributes:
+      label: Computer
+      description: Windows, macOS or Linux.

@@ -1,0 +1,19 @@
+name: Idea or request
+description: Suggest something that would make Core Board better for you.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Core Board to do?
+      description: Describe it the way you'd explain it to a friend. Examples or pictures are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How would it help your work?
+  - type: input
+    id: version
+    attributes:
+      label: Core Board version

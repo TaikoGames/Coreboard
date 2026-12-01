@@ -76,6 +76,7 @@ Boards created by name, and the first default board, live in your platform's dat
 | Measure | **K**, drag a unit (a head), then drag to compare: lengths show as 3½, 2… |
 | Perspective lines | Select a picture, **J**, click to add vanishing points; **Shift+J** removes them |
 | Sort | **Alt+L** light to dark, **Alt+R** by color |
+| Adjust | **A**: brightness, contrast and saturation for the selected pictures |
 | Compare | Select two images, **Enter**: side by side, zooming and panning together; **← →** change the second; **O** lays one over the other |
 | Whole-board values | **Shift+B**: every image and palette in grayscale, then 3 tones, then back to color |
 | Draw on images | **D**, then drag on an image: arrow, circle, box or pen, in 6 colors; **Shift+D** hides drawings |
@@ -230,6 +231,12 @@ Core Board speaks English, Spanish and Catalan. It follows your computer's langu
 yourself, open the Boards window (**Ctrl+O**) and choose under **Language** (Automatic, English,
 Español, Català).
 
+## Feedback
+
+In the Boards window (**Ctrl+O**), **Report a problem…** and **Suggest an idea…** open a short
+form on GitHub with your Core Board version and computer already filled in (it needs a free
+GitHub account). Screenshots can be pasted straight into the form.
+
 ## Updates
 
 Core Board checks mikibutler.ca for a newer version when it starts (one small request; nothing
@@ -379,6 +386,14 @@ picture in its own color, with the horizon through the first two. Drag a point t
 saved with it; **Shift+J** removes them.
 They come along when you open the picture big in focus view, and the export window has an
 *Include perspective lines* box to draw them into exported PNGs too, to share a study.
+
+## Adjust a picture
+
+Select one or more pictures and press **A** (or right-click → *Adjust…*): sliders for
+**brightness**, **contrast** and **saturation**, for dark scans and washed-out phone photos. The
+picture file itself is never changed; the look is saved with the board and shows everywhere the
+picture does, in focus view, exports, copies and contact sheets too. **Reset** puts it back,
+and **Ctrl+Z** undoes the whole adjustment.
 
 ## Sort by value or color
 

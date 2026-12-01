@@ -286,6 +286,31 @@ impl CoreBoardApp {
         if let Some(status) = &self.updates.status {
             ui.label(egui::RichText::new(status).small().weak());
         }
+        // Feedback: a ready-made form on GitHub, with the version and computer filled in.
+        ui.horizontal(|ui| {
+            let open = |ui: &egui::Ui, template: &str| {
+                ui.ctx()
+                    .open_url(egui::OpenUrl::new_tab(feedback_url(template)));
+            };
+            if ui
+                .button(tr("Report a problem…"))
+                .on_hover_text(tr(
+                    "Opens a short form on GitHub (needs a free GitHub account)",
+                ))
+                .clicked()
+            {
+                open(ui, "problem.yml");
+            }
+            if ui
+                .button(tr("Suggest an idea…"))
+                .on_hover_text(tr(
+                    "Opens a short form on GitHub (needs a free GitHub account)",
+                ))
+                .clicked()
+            {
+                open(ui, "idea.yml");
+            }
+        });
         if self.updates.available.is_some()
             && self.updates.dismissed
             && ui.link(tr("Show the update")).clicked()
@@ -359,4 +384,17 @@ impl CoreBoardApp {
             self.check_for_updates(true);
         }
     }
+}
+
+/// Where feedback goes: a GitHub issue form, with this version and computer filled in.
+pub(super) const FEEDBACK: &str = "https://github.com/TaikoGames/Coreboard/issues/new";
+
+fn feedback_url(template: &str) -> String {
+    let system = match std::env::consts::OS {
+        "windows" => "Windows",
+        "macos" => "macOS",
+        "linux" => "Linux",
+        other => other,
+    };
+    format!("{FEEDBACK}?template={template}&version={CURRENT}&system={system}")
 }

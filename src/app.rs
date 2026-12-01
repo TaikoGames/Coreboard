@@ -18,6 +18,7 @@ use crate::filters::{self, Filter};
 use crate::i18n::{tr, trf};
 use crate::library::{self, Tone};
 
+mod adjust;
 mod boardfiles;
 mod cards;
 mod context;
@@ -322,6 +323,10 @@ pub struct CoreBoardApp {
     restore_day: Option<String>,
     /// Measuring or perspective, while on.
     tool: Option<tools::Tool>,
+    /// The texture each picture was last drawn with, shown while a new look loads.
+    shown_keys: HashMap<u64, String>,
+    /// The pictures the Adjust window works on, while it's open.
+    adjusting: Option<adjust::Adjusting>,
 }
 
 impl CoreBoardApp {
@@ -418,6 +423,8 @@ impl CoreBoardApp {
             backups: Vec::new(),
             restore_day: None,
             tool: None,
+            shown_keys: HashMap::new(),
+            adjusting: None,
         }
     }
 
@@ -2609,6 +2616,7 @@ impl CoreBoardApp {
                     }
                     Key::Delete | Key::Backspace if self.tool.is_some() => self.tool_back(),
                     Key::Delete | Key::Backspace => self.delete_selection(),
+                    Key::A if !m.command && !m.alt && !m.shift => self.open_adjust(),
                     Key::A if m.command => {
                         self.selection = self.board.items.iter().map(|i| i.id).collect();
                     }
@@ -3193,9 +3201,30 @@ impl CoreBoardApp {
                 2 => Filter::Study(Analysis::Values3),
                 _ => Filter::for_item(item),
             };
-            match self.texture(&ctx, &item.file, filter) {
-                Texture::Ready(tex) => {
-                    let tex = tex.id();
+            let key = filter.key(&item.file);
+            let state = match self.texture(&ctx, &item.file, filter) {
+                Texture::Ready(tex) => Ok(Some(tex.id())),
+                Texture::Loading => Ok(None),
+                Texture::Failed(err) => Err(err.clone()),
+            };
+            let state = match state {
+                Ok(Some(tex)) => {
+                    self.shown_keys.insert(item.id, key);
+                    Ok(Some(tex))
+                }
+                // While a new look loads (a slider being dragged), keep showing the last one.
+                Ok(None) => match self
+                    .shown_keys
+                    .get(&item.id)
+                    .and_then(|k| self.textures.get(k))
+                {
+                    Some(Texture::Ready(tex)) => Ok(Some(tex.id())),
+                    _ => Ok(None),
+                },
+                Err(err) => Err(err),
+            };
+            match state {
+                Ok(Some(tex)) => {
                     if cropping {
                         // The parts being cut away, dimmed, around the kept part.
                         let dim = Color32::from_gray(90).gamma_multiply(opacity);
@@ -3217,14 +3246,14 @@ impl CoreBoardApp {
                     }
                     painter.add(image_shape(tex, rect, item, tint, tilt));
                 }
-                Texture::Loading => {
+                Ok(None) => {
                     painter.rect_filled(
                         rect,
                         CornerRadius::ZERO,
                         Color32::from_gray(50).gamma_multiply(opacity),
                     );
                 }
-                Texture::Failed(err) => {
+                Err(err) => {
                     painter.rect_filled(rect, CornerRadius::ZERO, Color32::from_rgb(70, 30, 30));
                     painter.text(
                         rect.center(),
@@ -3603,7 +3632,7 @@ impl eframe::App for CoreBoardApp {
             if !self.show_export && !self.show_boards {
                 self.focus_input(&ctx, canvas, &response);
             }
-        } else if !self.show_export && !self.show_boards && !self.show_tags {
+        } else if !self.show_export && !self.show_boards && !self.show_tags && !self.adjusting() {
             self.handle_input(ui, canvas);
             self.context_menu(&ctx, canvas, &response);
         }
@@ -3617,6 +3646,7 @@ impl eframe::App for CoreBoardApp {
             self.board_overlays(&ctx, canvas);
         }
         self.export_dialog(&ctx);
+        self.adjust_window(&ctx);
         self.boards_window(&ctx);
         self.receive_finds();
         self.receive_thumbs(&ctx);
@@ -4087,6 +4117,7 @@ const HELP: &[(&str, &[(&str, &str)])] = &[
             ("K", "measure: drag a unit, then compare lengths"),
             ("J / Shift+J", "perspective lines / remove them"),
             ("P / Shift+P", "6 / 10 color palette"),
+            ("A", "adjust brightness, contrast, saturation"),
             ("Hold Q", "radial menu: find similar, web…"),
         ],
     ),

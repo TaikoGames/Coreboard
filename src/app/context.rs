@@ -104,6 +104,10 @@ impl CoreBoardApp {
             self.extract_palettes(6);
             return true;
         }
+        if entry(ui, tr("Adjust…"), "A") {
+            self.open_adjust();
+            return true;
+        }
         ui.separator();
         if entry(ui, tr("Find similar"), "Q") {
             self.open_finder(FindMode::Values);

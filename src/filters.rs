@@ -4,7 +4,7 @@
 use image::imageops::{self, FilterType};
 use image::{DynamicImage, ImageBuffer, Luma, Rgba, RgbaImage};
 
-use crate::board::{Analysis, Item};
+use crate::board::{Adjust, Analysis, Item};
 
 /// Heavy filters (blurs) run at this size and are scaled back up; they're about big shapes
 /// anyway, so full resolution would only cost time.
@@ -16,15 +16,41 @@ pub enum Filter {
     Plain,
     Gray,
     Study(Analysis),
+    /// A picture with brightness, contrast or saturation changed, then shown as `Base`.
+    Adjusted(Adjust, Base),
+}
+
+/// The views a picture's adjustments go under.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Base {
+    Plain,
+    Gray,
+    Study(Analysis),
+}
+
+impl Base {
+    fn filter(self) -> Filter {
+        match self {
+            Self::Plain => Filter::Plain,
+            Self::Gray => Filter::Gray,
+            Self::Study(a) => Filter::Study(a),
+        }
+    }
 }
 
 impl Filter {
     /// A study view replaces the plain/gray image; otherwise the grayscale toggle applies.
+    /// The picture's adjustments come first, so a darker picture also has darker values.
     pub fn for_item(item: &Item) -> Self {
-        match (item.analysis, item.grayscale) {
-            (Analysis::None, false) => Self::Plain,
-            (Analysis::None, true) => Self::Gray,
-            (analysis, _) => Self::Study(analysis),
+        let base = match (item.analysis, item.grayscale) {
+            (Analysis::None, false) => Base::Plain,
+            (Analysis::None, true) => Base::Gray,
+            (analysis, _) => Base::Study(analysis),
+        };
+        if item.adjust.is_neutral() {
+            base.filter()
+        } else {
+            Self::Adjusted(item.adjust, base)
         }
     }
 
@@ -34,12 +60,43 @@ impl Filter {
             Self::Plain => file.to_string(),
             Self::Gray => format!("{file}#gray"),
             Self::Study(a) => format!("{file}#{a:?}"),
+            Self::Adjusted(adj, base) => format!(
+                "{}#adj{},{},{}",
+                base.filter().key(file),
+                adj.brightness,
+                adj.contrast,
+                adj.saturation
+            ),
         }
     }
 }
 
+/// Brightness, contrast and saturation, each -100..=100 (0 leaves the picture as it is).
+pub fn adjust(img: RgbaImage, adj: Adjust) -> RgbaImage {
+    if adj.is_neutral() {
+        return img;
+    }
+    let brightness = adj.brightness as f32 / 100.0 * 128.0;
+    let contrast = ((100.0 + adj.contrast as f32) / 100.0).powi(2);
+    let saturation = (100.0 + adj.saturation as f32) / 100.0;
+    map_pixels(img, |[r, g, b]| {
+        let [r, g, b] = [r as f32, g as f32, b as f32];
+        let gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        let one = |v: f32| {
+            let v = gray + (v - gray) * saturation;
+            let v = (v - 128.0) * contrast + 128.0;
+            (v + brightness).round().clamp(0.0, 255.0) as u8
+        };
+        [one(r), one(g), one(b)]
+    })
+}
+
 pub fn apply(img: DynamicImage, filter: Filter) -> RgbaImage {
     match filter {
+        Filter::Adjusted(adj, base) => {
+            let adjusted = DynamicImage::ImageRgba8(adjust(img.to_rgba8(), adj));
+            apply(adjusted, base.filter())
+        }
         Filter::Plain => img.to_rgba8(),
         Filter::Gray => img.grayscale().to_rgba8(),
         Filter::Study(Analysis::None) => img.to_rgba8(),
@@ -335,6 +392,38 @@ fn linear_to_srgb(y: f32) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn adjusts_brightness_contrast_and_saturation() {
+        let img = RgbaImage::from_pixel(2, 2, Rgba([200, 100, 50, 255]));
+        let px = |adj: Adjust| adjust(img.clone(), adj).get_pixel(0, 0).0;
+        assert_eq!(px(Adjust::default()), [200, 100, 50, 255]);
+        let brighter = px(Adjust {
+            brightness: 50,
+            ..Adjust::default()
+        });
+        assert!(brighter[0] > 200 && brighter[1] > 100);
+        let flat = px(Adjust {
+            contrast: -100,
+            ..Adjust::default()
+        });
+        assert_eq!(flat[..3], [128, 128, 128]);
+        let gray = px(Adjust {
+            saturation: -100,
+            ..Adjust::default()
+        });
+        assert!(gray[0] == gray[1] && gray[1] == gray[2]);
+        // The key changes with the adjustment, so each look is cached on its own.
+        let item = Item {
+            adjust: Adjust {
+                contrast: 20,
+                ..Adjust::default()
+            },
+            ..Item::default()
+        };
+        assert_eq!(Filter::for_item(&item).key("a.png"), "a.png#adj0,20,0");
+        assert_eq!(Filter::for_item(&Item::default()).key("a.png"), "a.png");
+    }
 
     #[test]
     fn hsv_primaries() {
