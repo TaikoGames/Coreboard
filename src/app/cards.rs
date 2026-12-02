@@ -3,6 +3,9 @@
 //! a shortcut launches its app, a link opens in the browser).
 
 use super::*;
+
+/// Where the frame grabber leaves frames for the board (inside the board's folder).
+const FRAMES_DIR: &str = ".incoming-frames";
 use board::{CARD_SIZE, CARD_SUB_FONT, CARD_TITLE_FONT, CardFace};
 
 /// The "add a link" box opened with Ctrl+click on an empty spot.
@@ -173,6 +176,21 @@ impl CoreBoardApp {
                     self.toast(trf("Can't find {}: it was moved or deleted", &[&path]));
                     return;
                 }
+                // A video opens where frames can be grabbed onto the board.
+                if crate::frames::available() && crate::frames::is_video(Path::new(&path)) {
+                    let frames = self.store.dir.join(FRAMES_DIR);
+                    match crate::frames::open(Path::new(&path), &frames) {
+                        Ok(()) => {
+                            self.watch_frames = true;
+                            self.toast(
+                                tr("Opening the video: “Add this frame” puts frames on the board")
+                                    .into(),
+                            );
+                            return;
+                        }
+                        Err(err) => eprintln!("coreboard: frame grabber: {err}"),
+                    }
+                }
                 if let Err(err) = opener::open(&path) {
                     self.toast(trf("Couldn't open it: {}", &[&err]));
                 } else {
@@ -180,6 +198,33 @@ impl CoreBoardApp {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Frames grabbed from a video, put on the board as they arrive.
+    pub(super) fn receive_frames(&mut self, ctx: &egui::Context, canvas: Rect) {
+        if !self.watch_frames {
+            return;
+        }
+        ctx.request_repaint_after(Duration::from_millis(500));
+        if self.frames_polled.elapsed() < Duration::from_millis(400) {
+            return;
+        }
+        self.frames_polled = Instant::now();
+        let waiting = crate::frames::waiting(&self.store.dir.join(FRAMES_DIR));
+        if waiting.is_empty() {
+            return;
+        }
+        let mut sources = Vec::new();
+        for path in &waiting {
+            if let Ok(bytes) = std::fs::read(path) {
+                sources.push((bytes, None));
+            }
+            let _ = std::fs::remove_file(path);
+        }
+        let added = self.import_all(canvas, canvas.center(), sources);
+        if added > 0 {
+            self.toast(trf("{} frame(s) added", &[&added]));
         }
     }
 

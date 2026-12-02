@@ -19,6 +19,7 @@ use crate::i18n::{tr, trf};
 use crate::library::{self, Tone};
 
 mod adjust;
+mod anim;
 mod boardfiles;
 mod cards;
 mod context;
@@ -32,6 +33,7 @@ mod motion;
 mod organize;
 mod pdfs;
 mod slots;
+mod snip;
 mod sorting;
 mod tools;
 mod updates;
@@ -327,6 +329,13 @@ pub struct CoreBoardApp {
     shown_keys: HashMap<u64, String>,
     /// The pictures the Adjust window works on, while it's open.
     adjusting: Option<adjust::Adjusting>,
+    /// Animated GIFs' frames.
+    anims: anim::Anims,
+    /// A screen snip in progress.
+    snipping: snip::Snipping,
+    /// A video was opened for grabbing frames: watch for them.
+    watch_frames: bool,
+    frames_polled: Instant,
 }
 
 impl CoreBoardApp {
@@ -425,6 +434,10 @@ impl CoreBoardApp {
             tool: None,
             shown_keys: HashMap::new(),
             adjusting: None,
+            anims: anim::Anims::new(),
+            snipping: snip::Snipping::new(),
+            watch_frames: false,
+            frames_polled: Instant::now(),
         }
     }
 
@@ -2460,6 +2473,7 @@ impl CoreBoardApp {
         self.generation += 1;
         self.textures.clear();
         self.samples.clear();
+        self.anims.clear();
         self.selection.clear();
         self.undo.clear();
         self.redo.clear();
@@ -2592,6 +2606,7 @@ impl CoreBoardApp {
                     ..
                 } => match key {
                     // Modified keys first, so they aren't caught by the plain-key arms below.
+                    Key::S if m.alt && !m.command => self.start_snip(&ctx),
                     Key::L if !m.command && !m.alt && m.shift => self.toggle_pin(canvas),
                     Key::L if !m.command && !m.alt => self.toggle_lock(),
                     Key::C if m.command => copy_requested = true,
@@ -3207,6 +3222,16 @@ impl CoreBoardApp {
                 Texture::Loading => Ok(None),
                 Texture::Failed(err) => Err(err.clone()),
             };
+            // A moving GIF shows its current frame (as itself; study views stay still).
+            let state = match state {
+                Ok(Some(_)) if filter == Filter::Plain && anim::is_gif(&item.file) => {
+                    match self.gif_frame(&ctx, &item.file) {
+                        Some(frame) => Ok(Some(frame)),
+                        None => state,
+                    }
+                }
+                state => state,
+            };
             let state = match state {
                 Ok(Some(tex)) => {
                     self.shown_keys.insert(item.id, key);
@@ -3651,6 +3676,8 @@ impl eframe::App for CoreBoardApp {
         self.receive_finds();
         self.receive_thumbs(&ctx);
         self.receive_fetches(&ctx, canvas);
+        self.receive_snips(&ctx, canvas);
+        self.receive_frames(&ctx, canvas);
         self.receive_pdfs(&ctx, canvas);
         self.request_previews();
         self.receive_previews();
@@ -4063,6 +4090,7 @@ const HELP: &[(&str, &[(&str, &str)])] = &[
         "Add & move around",
         &[
             ("Drag & drop / Ctrl+V", "add images, or any file as a card"),
+            ("Alt+S", "snip part of the screen onto the board"),
             ("Ctrl+V a web link", "download its picture (or add a link)"),
             ("Ctrl+click empty spot", "add a link card"),
             ("Double-click a card", "open the file or link"),

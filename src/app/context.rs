@@ -222,6 +222,10 @@ impl CoreBoardApp {
             self.paste(canvas, at, None);
             return true;
         }
+        if entry(ui, tr("Snip from the screen"), "Alt+S") {
+            self.start_snip(ctx);
+            return true;
+        }
         if entry(ui, tr("Add a note"), "N") {
             self.add_note(canvas, at);
             return true;

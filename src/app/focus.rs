@@ -813,8 +813,12 @@ impl CoreBoardApp {
             let tint = Color32::WHITE
                 .gamma_multiply(shade)
                 .gamma_multiply(see_through);
+            let frame = (filter == Filter::Plain)
+                .then(|| self.gif_frame(ctx, &item.file))
+                .flatten();
             match self.texture(ctx, &item.file, filter) {
                 Texture::Ready(tex) => {
+                    let tex_id = frame.unwrap_or(tex.id());
                     // A soft shadow lifts it off the backdrop (not under a see-through picture).
                     let shadows: &[(f32, f32)] = if on_top {
                         &[]
@@ -828,7 +832,7 @@ impl CoreBoardApp {
                             Color32::from_black_alpha((alpha * open) as u8),
                         );
                     }
-                    painter.add(image_shape(tex.id(), rect, item, tint, 0.0));
+                    painter.add(image_shape(tex_id, rect, item, tint, 0.0));
                 }
                 Texture::Loading => {
                     painter.rect_filled(rect, CornerRadius::ZERO, Color32::from_gray(50));

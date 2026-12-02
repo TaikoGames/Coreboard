@@ -670,6 +670,31 @@ const SPANISH: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista de enfoque"),
     ("Compare side by side", "Comparar lado a lado"),
+    ("Snip from the screen", "Recortar de la pantalla"),
+    (
+        "snip part of the screen onto the board",
+        "recortar parte de la pantalla al tablero",
+    ),
+    ("Snip added", "Recorte añadido"),
+    ("Snip cancelled", "Recorte cancelado"),
+    ("Couldn't snip: {}", "No se pudo recortar: {}"),
+    (
+        "no screenshot tool found (install gnome-screenshot, spectacle or flameshot)",
+        "no se encontró ninguna herramienta de captura (instala gnome-screenshot, spectacle o flameshot)",
+    ),
+    (
+        "Opening the video: “Add this frame” puts frames on the board",
+        "Abriendo el vídeo: «Añadir este fotograma» lo pone en el tablero",
+    ),
+    ("{} frame(s) added", "{} fotograma(s) añadido(s)"),
+    (
+        "Add this frame to the board",
+        "Añadir este fotograma al tablero",
+    ),
+    (
+        "Enter grabs · , . step a frame · Space plays",
+        "Intro captura · , . fotograma a fotograma · Espacio reproduce",
+    ),
     ("Adjust…", "Ajustar…"),
     ("Adjust", "Ajustar"),
     (
@@ -1481,6 +1506,31 @@ const CATALAN: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista d'enfocament"),
     ("Compare side by side", "Comparar una al costat de l'altra"),
+    ("Snip from the screen", "Retallar de la pantalla"),
+    (
+        "snip part of the screen onto the board",
+        "retallar part de la pantalla al tauler",
+    ),
+    ("Snip added", "Retall afegit"),
+    ("Snip cancelled", "Retall cancel·lat"),
+    ("Couldn't snip: {}", "No s'ha pogut retallar: {}"),
+    (
+        "no screenshot tool found (install gnome-screenshot, spectacle or flameshot)",
+        "no s'ha trobat cap eina de captura (instal·la gnome-screenshot, spectacle o flameshot)",
+    ),
+    (
+        "Opening the video: “Add this frame” puts frames on the board",
+        "Obrint el vídeo: «Afegir aquest fotograma» el posa al tauler",
+    ),
+    ("{} frame(s) added", "{} fotograma(es) afegit(s)"),
+    (
+        "Add this frame to the board",
+        "Afegir aquest fotograma al tauler",
+    ),
+    (
+        "Enter grabs · , . step a frame · Space plays",
+        "Retorn captura · , . fotograma a fotograma · Espai reprodueix",
+    ),
     ("Adjust…", "Ajustar…"),
     ("Adjust", "Ajustar"),
     (
@@ -1747,6 +1797,8 @@ mod tests {
             include_str!("app/loupe.rs"),
             include_str!("app/boardfiles.rs"),
             include_str!("app/tools.rs"),
+            include_str!("app/snip.rs"),
+            include_str!("frames.rs"),
             include_str!("app/adjust.rs"),
             include_str!("contact.rs"),
             include_str!("app/sorting.rs"),

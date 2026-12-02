@@ -104,7 +104,7 @@ signatures.json  # cached value/palette signatures for Find more
 
 Images are copied in, so the board keeps working if the originals move. The board autosaves shortly
 after each change, and unreferenced images are cleaned up when you close the window.
-Supported formats: PNG, JPEG, GIF (first frame), WebP, BMP.
+Supported formats: PNG, JPEG, GIF (animated GIFs play), WebP, BMP.
 
 ## Organizing
 
@@ -137,6 +137,26 @@ To open one, drag it onto Core Board, use *Open a board file…* in the Boards w
 Windows just double-click it. It opens as a new board next to your others, so the file itself is
 never changed and opening it twice gives two separate copies. Cards for files on your computer
 come along as cards, but the files they point to stay where they are.
+
+## Snip from the screen
+
+**Alt+S** (or right-click the board → *Snip from the screen*) lets you grab part of anything on
+your screen (a game, a video, a web page, a 3D viewport) straight onto the board. Core Board
+steps aside and your computer's own screenshot tool starts: drag a box and the snip lands in the
+middle of your view. On Windows that's Snipping Tool, on macOS the screenshot crosshair (Space
+picks a whole window, Esc cancels), and on Linux the first of gnome-screenshot, Spectacle,
+Flameshot, xfce4-screenshooter, grim + slurp, maim or scrot that's installed.
+
+## Moving GIFs and video frames
+
+Animated GIFs play on the board and in focus view, each frame for its own time. Study views,
+adjustments and exports use the first frame.
+
+Drop a video file (MP4, WebM, MOV…) on the board and it becomes a card; double-click it and, on
+Windows and macOS, it opens in a small Core Board window with **Add this frame to the board**.
+Pause where you like (**,** and **.** step one frame, **Space** plays) and press the button or
+**Enter**: the frame appears on your board. Good for animators breaking down motion, or for
+catching the perfect pose. On Linux the video opens in its usual app.
 
 ## Watch a folder
 
