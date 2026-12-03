@@ -631,6 +631,7 @@ impl CoreBoardApp {
                 Key::Y if m.command => self.redo(),
                 Key::R if !m.command => self.rotate_selection(if m.shift { -1 } else { 1 }),
                 Key::M if !m.command => self.toggle_selection(|i| &mut i.flip_x),
+                Key::B if m.alt && !m.command => self.cycle_vision(),
                 Key::B if !m.command && m.shift => self.cycle_board_values(),
                 Key::B if !m.command => self.toggle_selection(|i| &mut i.grayscale),
                 Key::V if !m.command => self.cycle_analysis(!m.shift),
@@ -801,11 +802,7 @@ impl CoreBoardApp {
                 canvas
             };
             let painter = painter.with_clip_rect(clip);
-            let filter = match self.board_values {
-                1 => Filter::Gray,
-                2 => Filter::Study(Analysis::Values3),
-                _ => Filter::for_item(item),
-            };
+            let filter = self.shown_filter(item);
             // Stepping fades in the image that changed (the second one, when comparing).
             let fades = !comparing || index == 1;
             let shade = if fades { 0.25 + 0.75 * fade } else { 1.0 };

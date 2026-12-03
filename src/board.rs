@@ -690,6 +690,9 @@ pub struct Board {
     /// Contact sheet (PDF) settings.
     #[serde(default)]
     pub contact: crate::contact::Options,
+    /// Saved views (Ctrl+Shift+1…9 saves, Ctrl+1…9 comes back), by number.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub saved_views: std::collections::BTreeMap<u8, View>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

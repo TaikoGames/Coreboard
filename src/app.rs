@@ -236,6 +236,8 @@ pub struct CoreBoardApp {
     show_marks: bool,
     /// Whole-board value check: 0 off, 1 grayscale, 2 three-tone notan.
     board_values: u8,
+    /// The color-blind check: the whole board as someone with this vision sees it.
+    vision: Option<filters::Vision>,
     motion: motion::Motion,
     animations: bool,
     minimap: bool,
@@ -370,6 +372,7 @@ impl CoreBoardApp {
             draw_color: 0,
             show_marks: true,
             board_values: 0,
+            vision: None,
             motion: motion::Motion::default(),
             animations: boards::settings().animations,
             minimap: boards::settings().minimap,
@@ -832,8 +835,71 @@ impl CoreBoardApp {
         );
     }
 
+    /// How a picture is shown right now: the color-blind check or whole-board values when on,
+    /// else its own view (study view, black and white, adjustments).
+    fn shown_filter(&self, item: &Item) -> Filter {
+        if let Some(vision) = self.vision {
+            return Filter::Vision(vision);
+        }
+        match self.board_values {
+            1 => Filter::Gray,
+            2 => Filter::Study(Analysis::Values3),
+            _ => Filter::for_item(item),
+        }
+    }
+
+    /// Alt+B: normal → deuteranopia → protanopia → tritanopia → normal. A view only.
+    fn cycle_vision(&mut self) {
+        use filters::Vision;
+        self.vision = match self.vision {
+            None => Some(Vision::Deuteranopia),
+            Some(Vision::Deuteranopia) => Some(Vision::Protanopia),
+            Some(Vision::Protanopia) => Some(Vision::Tritanopia),
+            Some(Vision::Tritanopia) => None,
+        };
+        self.toast(
+            self.vision_label()
+                .unwrap_or_else(|| tr("Back to normal color vision").into()),
+        );
+    }
+
+    fn vision_label(&self) -> Option<String> {
+        use filters::Vision;
+        Some(
+            match self.vision? {
+                Vision::Deuteranopia => {
+                    tr("Color-blind check: deuteranopia (no green, the most common)")
+                }
+                Vision::Protanopia => tr("Color-blind check: protanopia (no red)"),
+                Vision::Tritanopia => tr("Color-blind check: tritanopia (no blue, rare)"),
+            }
+            .to_string(),
+        )
+    }
+
+    /// Ctrl+Shift+n: remembers where the board is looking.
+    fn save_view(&mut self, n: u8) {
+        self.board.saved_views.insert(n, self.board.view.clone());
+        self.touch();
+        self.toast(trf("View {} saved: Ctrl+{} comes back here", &[&n, &n]));
+    }
+
+    /// Ctrl+n: glides to saved view n.
+    fn go_to_view(&mut self, n: u8) {
+        match self.board.saved_views.get(&n).cloned() {
+            Some(view) => {
+                self.fly_view(view);
+                self.toast(trf("View {}", &[&n]));
+            }
+            None => self.toast(trf("No view {} yet: Ctrl+Shift+{} saves one", &[&n, &n])),
+        }
+    }
+
     /// A palette's colors as the current view shows them.
     fn view_palette(&self, colors: &[[u8; 3]]) -> Vec<[u8; 3]> {
+        if let Some(vision) = self.vision {
+            return colors.iter().map(|c| vision.see(*c)).collect();
+        }
         match self.board_values {
             1 => colors
                 .iter()
@@ -2534,9 +2600,13 @@ impl CoreBoardApp {
             let mut sources = Vec::new();
             let mut others = Vec::new();
             let mut board_file = None;
+            let mut folders = Vec::new();
             for file in &dropped {
                 let path = file.path();
-                if crate::boardfile::is_board_file(path) {
+                if path.is_dir() && !pictures_in(path).is_empty() {
+                    // A folder of pictures: all of them, not a card for the folder.
+                    folders.push(path.to_path_buf());
+                } else if crate::boardfile::is_board_file(path) {
                     // A whole board: opened once the rest is placed.
                     board_file = Some(path.to_path_buf());
                 } else if looks_like_picture(path) {
@@ -2560,6 +2630,25 @@ impl CoreBoardApp {
                 self.join_cards = added > 0;
                 self.add_file_cards(canvas, at, others);
             }
+            for folder in folders {
+                let pictures = pictures_in(&folder);
+                let sources: Vec<(Vec<u8>, Option<&Path>)> = pictures
+                    .iter()
+                    .filter_map(|p| std::fs::read(p).ok().map(|b| (b, Some(p.as_path()))))
+                    .collect();
+                let added = self.import_all(canvas, anchor, sources);
+                if added > 1 {
+                    // Laid out in neat rows of even height.
+                    self.arrange_grid(true);
+                }
+                if added > 0 {
+                    let name = folder
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default();
+                    self.toast(trf("Added {} pictures from “{}”", &[&added, &name]));
+                }
+            }
             if let Some(file) = board_file {
                 self.open_board_file(&ctx, &file);
             }
@@ -2571,6 +2660,26 @@ impl CoreBoardApp {
         let mut copy_requested = false;
         let typing = ctx.egui_wants_keyboard_input();
         for event in events.iter().filter(|_| !typing) {
+            // Ctrl+1…9 goes to a saved view, Ctrl+Shift+1…9 saves one. Read from the key's
+            // place on the keyboard, since Shift turns the digits into symbols.
+            if let Event::Key {
+                key,
+                physical_key,
+                pressed: true,
+                modifiers: m,
+                ..
+            } = event
+                && m.command
+                && !m.alt
+                && let Some(n) = digit(physical_key.unwrap_or(*key))
+            {
+                if m.shift {
+                    self.save_view(n);
+                } else {
+                    self.go_to_view(n);
+                }
+                continue;
+            }
             match event {
                 Event::Paste(text) => paste_requested = Some(Some(text.clone())),
                 Event::Copy => copy_requested = true,
@@ -2607,6 +2716,7 @@ impl CoreBoardApp {
                 } => match key {
                     // Modified keys first, so they aren't caught by the plain-key arms below.
                     Key::S if m.alt && !m.command => self.start_snip(&ctx),
+                    Key::B if m.alt && !m.command => self.cycle_vision(),
                     Key::L if !m.command && !m.alt && m.shift => self.toggle_pin(canvas),
                     Key::L if !m.command && !m.alt => self.toggle_lock(),
                     Key::C if m.command => copy_requested = true,
@@ -3211,11 +3321,7 @@ impl CoreBoardApp {
             }
             let cropping = self.crop_mode == Some(item.id);
             let full = self.full_image_rect(canvas, item);
-            let filter = match self.board_values {
-                1 => Filter::Gray,
-                2 => Filter::Study(Analysis::Values3),
-                _ => Filter::for_item(item),
-            };
+            let filter = self.shown_filter(item);
             let key = filter.key(&item.file);
             let state = match self.texture(&ctx, &item.file, filter) {
                 Texture::Ready(tex) => Ok(Some(tex.id())),
@@ -3429,6 +3535,8 @@ impl CoreBoardApp {
                 format!("  ·  {}", tr("on top"))
             } else if self.draw_mode {
                 format!("  ·  {}", tr("DRAW: drag anywhere, Esc when done"))
+            } else if self.vision.is_some() {
+                format!("  ·  {} (Alt+B)", self.vision_label().unwrap_or_default())
             } else if self.board_values == 1 {
                 format!("  ·  {}", tr("VALUES: whole board in grayscale (Shift+B)"))
             } else if self.board_values == 2 {
@@ -4091,6 +4199,8 @@ const HELP: &[(&str, &[(&str, &str)])] = &[
         &[
             ("Drag & drop / Ctrl+V", "add images, or any file as a card"),
             ("Alt+S", "snip part of the screen onto the board"),
+            ("Alt+B", "color-blind check (3 kinds), then back"),
+            ("Ctrl+Shift+1…9 / Ctrl+1…9", "save a view / go back to it"),
             ("Ctrl+V a web link", "download its picture (or add a link)"),
             ("Ctrl+click empty spot", "add a link card"),
             ("Double-click a card", "open the file or link"),
@@ -4267,6 +4377,55 @@ fn paint_help(painter: &egui::Painter, canvas: Rect) -> Rect {
 
 /// Whether the file at `path` is a picture, judged by its first bytes (so a big video isn't
 /// read in full just to find out). Folders and unreadable files aren't.
+/// 1…9 for the digit keys (on the top row or the number pad).
+fn digit(key: Key) -> Option<u8> {
+    Some(match key {
+        Key::Num1 => 1,
+        Key::Num2 => 2,
+        Key::Num3 => 3,
+        Key::Num4 => 4,
+        Key::Num5 => 5,
+        Key::Num6 => 6,
+        Key::Num7 => 7,
+        Key::Num8 => 8,
+        Key::Num9 => 9,
+        _ => return None,
+    })
+}
+
+/// The pictures in a dropped folder (and the folders inside it, a few levels down), by name.
+fn pictures_in(dir: &Path) -> Vec<std::path::PathBuf> {
+    const MAX: usize = 500;
+    fn walk(dir: &Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        let mut paths: Vec<_> = entries.flatten().map(|e| e.path()).collect();
+        paths.sort();
+        for path in paths {
+            if out.len() >= MAX {
+                return;
+            }
+            let hidden = path
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with('.'));
+            if hidden {
+                continue;
+            }
+            if path.is_dir() {
+                if depth < 3 {
+                    walk(&path, depth + 1, out);
+                }
+            } else if looks_like_picture(&path) {
+                out.push(path);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(dir, 0, &mut out);
+    out
+}
+
 fn looks_like_picture(path: &Path) -> bool {
     use std::io::Read;
     let mut head = [0u8; 64];
@@ -4302,4 +4461,33 @@ fn decode(path: &Path, filter: Filter) -> Result<(ColorImage, Option<image::Rgba
         ColorImage::from_rgba_unmultiplied(size, rgba.as_raw()),
         sample,
     ))
+}
+
+#[cfg(test)]
+mod folder_tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_pictures_in_a_dropped_folder() {
+        let dir = std::env::temp_dir().join(format!("coreboard-folder-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("poses/hands")).unwrap();
+        std::fs::create_dir_all(dir.join(".cache")).unwrap();
+        let png = |path: std::path::PathBuf| {
+            image::RgbaImage::new(2, 2).save(path).unwrap();
+        };
+        png(dir.join("b.png"));
+        png(dir.join("a.png"));
+        png(dir.join("poses/hands/c.png"));
+        png(dir.join(".cache/hidden.png"));
+        std::fs::write(dir.join("notes.txt"), "not a picture").unwrap();
+        let found: Vec<String> = pictures_in(&dir)
+            .iter()
+            .map(|p| p.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/"))
+            .collect();
+        assert_eq!(found, ["a.png", "b.png", "poses/hands/c.png"]);
+        assert_eq!(digit(Key::Num7), Some(7));
+        assert_eq!(digit(Key::A), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

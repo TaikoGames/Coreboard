@@ -18,6 +18,74 @@ pub enum Filter {
     Study(Analysis),
     /// A picture with brightness, contrast or saturation changed, then shown as `Base`.
     Adjusted(Adjust, Base),
+    /// The picture as someone with a kind of color blindness sees it.
+    Vision(Vision),
+}
+
+/// Common kinds of color blindness, for the board's color-blind check.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Vision {
+    /// No green cones (the most common: about 1 in 16 men see colors close to this).
+    Deuteranopia,
+    /// No red cones.
+    Protanopia,
+    /// No blue cones (rare).
+    Tritanopia,
+}
+
+impl Vision {
+    #[cfg(test)]
+    pub const ALL: [Self; 3] = [Self::Deuteranopia, Self::Protanopia, Self::Tritanopia];
+
+    /// Machado, Oliveira & Fernandes (2009), full severity, for linear RGB.
+    fn matrix(self) -> [[f32; 3]; 3] {
+        match self {
+            Self::Protanopia => [
+                [0.152286, 1.052583, -0.204868],
+                [0.114503, 0.786281, 0.099216],
+                [-0.003882, -0.048116, 1.051998],
+            ],
+            Self::Deuteranopia => [
+                [0.367322, 0.860646, -0.227968],
+                [0.280085, 0.672501, 0.047413],
+                [-0.011820, 0.042940, 0.968881],
+            ],
+            Self::Tritanopia => [
+                [1.255528, -0.076749, -0.178779],
+                [-0.078411, 0.930809, 0.147602],
+                [0.004733, 0.691367, 0.303900],
+            ],
+        }
+    }
+
+    /// One color as this kind of vision sees it.
+    pub fn see(self, [r, g, b]: [u8; 3]) -> [u8; 3] {
+        let [r, g, b] = [linear(r), linear(g), linear(b)];
+        let m = self.matrix();
+        let row = |i: usize| m[i][0] * r + m[i][1] * g + m[i][2] * b;
+        [srgb(row(0)), srgb(row(1)), srgb(row(2))]
+    }
+}
+
+/// An sRGB channel as linear light, 0..1.
+fn linear(c: u8) -> f32 {
+    let c = c as f32 / 255.0;
+    if c <= 0.04045 {
+        c / 12.92
+    } else {
+        ((c + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+/// Linear light (0..1) back to an sRGB channel.
+fn srgb(c: f32) -> u8 {
+    let c = c.clamp(0.0, 1.0);
+    let v = if c <= 0.0031308 {
+        c * 12.92
+    } else {
+        1.055 * c.powf(1.0 / 2.4) - 0.055
+    };
+    (v * 255.0).round() as u8
 }
 
 /// The views a picture's adjustments go under.
@@ -60,6 +128,7 @@ impl Filter {
             Self::Plain => file.to_string(),
             Self::Gray => format!("{file}#gray"),
             Self::Study(a) => format!("{file}#{a:?}"),
+            Self::Vision(v) => format!("{file}#{v:?}"),
             Self::Adjusted(adj, base) => format!(
                 "{}#adj{},{},{}",
                 base.filter().key(file),
@@ -93,6 +162,20 @@ pub fn adjust(img: RgbaImage, adj: Adjust) -> RgbaImage {
 
 pub fn apply(img: DynamicImage, filter: Filter) -> RgbaImage {
     match filter {
+        Filter::Vision(vision) => {
+            // Lookup tables instead of powers per pixel: a big picture has millions.
+            let to_linear: Vec<f32> = (0..=255u8).map(linear).collect();
+            let to_srgb: Vec<u8> = (0..=4095).map(|i| srgb(i as f32 / 4095.0)).collect();
+            let m = vision.matrix();
+            map_pixels(img.to_rgba8(), |[r, g, b]| {
+                let [r, g, b] = [r, g, b].map(|c| to_linear[c as usize]);
+                let out = |i: usize| {
+                    let v = (m[i][0] * r + m[i][1] * g + m[i][2] * b).clamp(0.0, 1.0);
+                    to_srgb[(v * 4095.0).round() as usize]
+                };
+                [out(0), out(1), out(2)]
+            })
+        }
         Filter::Adjusted(adj, base) => {
             let adjusted = DynamicImage::ImageRgba8(adjust(img.to_rgba8(), adj));
             apply(adjusted, base.filter())
@@ -392,6 +475,32 @@ fn linear_to_srgb(y: f32) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn simulates_color_blindness() {
+        // Red and green, easy to tell apart normally, become nearly the same for deuteranopia.
+        let red = Vision::Deuteranopia.see([200, 60, 40]);
+        let green = Vision::Deuteranopia.see([110, 130, 40]);
+        let diff = |a: [u8; 3], b: [u8; 3]| {
+            a.iter()
+                .zip(b)
+                .map(|(x, y)| (*x as i32 - y as i32).abs())
+                .sum::<i32>()
+        };
+        assert!(diff(red, green) < diff([200, 60, 40], [110, 130, 40]) / 2);
+        // Grays stay gray.
+        for v in Vision::ALL {
+            let g = v.see([128, 128, 128]);
+            assert!(
+                g.iter().all(|c| (*c as i32 - 128).abs() <= 2),
+                "{v:?} {g:?}"
+            );
+        }
+        assert_eq!(
+            Filter::Vision(Vision::Protanopia).key("a.png"),
+            "a.png#Protanopia"
+        );
+    }
 
     #[test]
     fn adjusts_brightness_contrast_and_saturation() {

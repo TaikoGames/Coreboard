@@ -77,6 +77,8 @@ Boards created by name, and the first default board, live in your platform's dat
 | Perspective lines | Select a picture, **J**, click to add vanishing points; **Shift+J** removes them |
 | Sort | **Alt+L** light to dark, **Alt+R** by color |
 | Adjust | **A**: brightness, contrast and saturation for the selected pictures |
+| Saved views | **Ctrl+Shift+1…9** saves where you're looking, **Ctrl+1…9** glides back |
+| Color-blind check | **Alt+B** cycles deuteranopia, protanopia, tritanopia, normal |
 | Compare | Select two images, **Enter**: side by side, zooming and panning together; **← →** change the second; **O** lays one over the other |
 | Whole-board values | **Shift+B**: every image and palette in grayscale, then 3 tones, then back to color |
 | Draw on images | **D**, then drag on an image: arrow, circle, box or pen, in 6 colors; **Shift+D** hides drawings |
@@ -137,6 +139,26 @@ To open one, drag it onto Core Board, use *Open a board file…* in the Boards w
 Windows just double-click it. It opens as a new board next to your others, so the file itself is
 never changed and opening it twice gives two separate copies. Cards for files on your computer
 come along as cards, but the files they point to stay where they are.
+
+## Saved views
+
+On a big board, press **Ctrl+Shift+1** to **9** to remember where you're looking (position and
+zoom), and **Ctrl+1** to **9** to glide back there: characters on 1, environments on 2, colors on
+3. Saved views are kept with the board.
+
+## Drop a whole folder
+
+Drag a folder of pictures onto the board and every picture in it (and in the folders inside it,
+a few levels down) comes in at once, laid out in neat rows of even height. Up to 500 pictures;
+other files are skipped. A folder with no pictures still becomes a card that opens it.
+
+## Color-blind check
+
+**Alt+B** (or right-click the board → *Color-blind check*) shows the whole board as people with
+the common kinds of color blindness see it: deuteranopia (no green cones, the most common),
+then protanopia (no red), then tritanopia (no blue, rare), then back to normal. Pictures and
+palettes both change; it's a view only. Useful for game and UI art, so nothing important relies
+on red against green alone.
 
 ## Snip from the screen
 

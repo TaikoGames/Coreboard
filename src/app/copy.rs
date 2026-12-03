@@ -20,11 +20,7 @@ impl CoreBoardApp {
         let images_dir = self.store.dir.join("images");
         let picture = match items.as_slice() {
             [item] if item.is_image() => {
-                let filter = match self.board_values {
-                    1 => Filter::Gray,
-                    2 => Filter::Study(Analysis::Values3),
-                    _ => Filter::for_item(item),
-                };
+                let filter = self.shown_filter(item);
                 export::shown_image(&images_dir, item, filter).map(|img| img.to_rgba8())
             }
             _ => export::render(&images_dir, &items, &board::Watermark::default()),

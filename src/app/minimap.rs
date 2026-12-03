@@ -58,17 +58,12 @@ impl CoreBoardApp {
 
         let at = canvas.right_bottom() - size - vec2(14.0, 34.0);
         let items = self.draw_order();
-        let filter_of = |item: &Item, values: u8| match values {
-            1 => Filter::Gray,
-            2 => Filter::Study(Analysis::Values3),
-            _ => Filter::for_item(item),
-        };
         // Only textures already loaded: the map shouldn't load a big board's every picture.
         let ready: HashMap<u64, egui::TextureId> = items
             .iter()
             .filter(|i| i.is_image())
             .filter_map(|i| {
-                let key = filter_of(i, self.board_values).key(&i.file);
+                let key = self.shown_filter(i).key(&i.file);
                 match self
                     .textures
                     .get(&key)

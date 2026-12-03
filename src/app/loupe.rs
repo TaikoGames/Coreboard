@@ -142,11 +142,7 @@ impl CoreBoardApp {
             if !rect.intersects(seen) {
                 continue;
             }
-            let filter = match self.board_values {
-                1 => Filter::Gray,
-                2 => Filter::Study(Analysis::Values3),
-                _ => Filter::for_item(item),
-            };
+            let filter = self.shown_filter(item);
             let Texture::Ready(tex) = self.texture(ctx, &item.file, filter) else {
                 continue;
             };

@@ -670,6 +670,45 @@ const SPANISH: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista de enfoque"),
     ("Compare side by side", "Comparar lado a lado"),
+    (
+        "Back to normal color vision",
+        "Vuelta a la visión normal del color",
+    ),
+    (
+        "Color-blind check: deuteranopia (no green, the most common)",
+        "Daltonismo: deuteranopía (sin verde, la más común)",
+    ),
+    (
+        "Color-blind check: protanopia (no red)",
+        "Daltonismo: protanopía (sin rojo)",
+    ),
+    (
+        "Color-blind check: tritanopia (no blue, rare)",
+        "Daltonismo: tritanopía (sin azul, poco común)",
+    ),
+    ("Color-blind check", "Comprobar daltonismo"),
+    (
+        "color-blind check (3 kinds), then back",
+        "comprobar daltonismo (3 tipos) y volver",
+    ),
+    (
+        "save a view / go back to it",
+        "guardar una vista / volver a ella",
+    ),
+    (
+        "View {} saved: Ctrl+{} comes back here",
+        "Vista {} guardada: Ctrl+{} vuelve aquí",
+    ),
+    ("View {}", "Vista {}"),
+    (
+        "No view {} yet: Ctrl+Shift+{} saves one",
+        "Aún no hay vista {}: Ctrl+Mayús+{} guarda una",
+    ),
+    (
+        "Added {} pictures from “{}”",
+        "Añadidas {} imágenes de «{}»",
+    ),
+    ("Ctrl+Shift+1…9 / Ctrl+1…9", "Ctrl+Mayús+1…9 / Ctrl+1…9"),
     ("Snip from the screen", "Recortar de la pantalla"),
     (
         "snip part of the screen onto the board",
@@ -1506,6 +1545,39 @@ const CATALAN: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista d'enfocament"),
     ("Compare side by side", "Comparar una al costat de l'altra"),
+    (
+        "Back to normal color vision",
+        "Tornada a la visió normal del color",
+    ),
+    (
+        "Color-blind check: deuteranopia (no green, the most common)",
+        "Daltonisme: deuteranopia (sense verd, la més comuna)",
+    ),
+    (
+        "Color-blind check: protanopia (no red)",
+        "Daltonisme: protanopia (sense vermell)",
+    ),
+    (
+        "Color-blind check: tritanopia (no blue, rare)",
+        "Daltonisme: tritanopia (sense blau, poc comuna)",
+    ),
+    ("Color-blind check", "Comprovar daltonisme"),
+    (
+        "color-blind check (3 kinds), then back",
+        "comprovar daltonisme (3 tipus) i tornar",
+    ),
+    ("save a view / go back to it", "desar una vista / tornar-hi"),
+    (
+        "View {} saved: Ctrl+{} comes back here",
+        "Vista {} desada: Ctrl+{} torna aquí",
+    ),
+    ("View {}", "Vista {}"),
+    (
+        "No view {} yet: Ctrl+Shift+{} saves one",
+        "Encara no hi ha vista {}: Ctrl+Maj+{} en desa una",
+    ),
+    ("Added {} pictures from “{}”", "Afegides {} imatges de «{}»"),
+    ("Ctrl+Shift+1…9 / Ctrl+1…9", "Ctrl+Maj+1…9 / Ctrl+1…9"),
     ("Snip from the screen", "Retallar de la pantalla"),
     (
         "snip part of the screen onto the board",

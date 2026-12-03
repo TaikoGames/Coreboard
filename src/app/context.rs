@@ -250,6 +250,10 @@ impl CoreBoardApp {
             self.fly_view(to);
             return true;
         }
+        if entry(ui, tr("Color-blind check"), "Alt+B") {
+            self.cycle_vision();
+            return true;
+        }
         if entry(ui, tr("Surprise me"), "S") {
             self.surprise(ctx);
             return true;
