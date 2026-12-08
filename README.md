@@ -30,6 +30,9 @@ Then drop some images on the window. Press **H** any time for the shortcuts.
 
 Press **Ctrl+O** for the **Boards** window: create a board by name, open or create one in any folder
 (native folder picker), or jump back to a recent board. Switching saves the current board first.
+Recent boards show as little previews of what's on them, so you can find the right one at a
+glance. A board's preview is updated when you leave it, open the Boards window, or close Core
+Board.
 
 Boards created by name, and the first default board, live in your platform's data dir
 (`~/.local/share/coreboard/` on Linux, `~/Library/Application Support/coreboard/` on macOS,

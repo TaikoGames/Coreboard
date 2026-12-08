@@ -61,6 +61,72 @@ pub fn shown_image(images_dir: &Path, item: &Item, filter: Filter) -> Result<Dyn
     Ok(img)
 }
 
+/// A small preview of a whole board, at most `side` pixels across, for the Boards window.
+/// Pictures are drawn as they look on the board; palettes, notes and other items as their
+/// main color, which is all that shows at this size.
+pub fn thumbnail(images_dir: &Path, items: &[Item], side: u32) -> Result<RgbaImage, String> {
+    let (min, max) = items
+        .iter()
+        .fold(([f32::MAX; 2], [f32::MIN; 2]), |(min, max), i| {
+            (
+                [min[0].min(i.pos[0]), min[1].min(i.pos[1])],
+                [
+                    max[0].max(i.pos[0] + i.size[0]),
+                    max[1].max(i.pos[1] + i.size[1]),
+                ],
+            )
+        });
+    if items.is_empty() || min[0] >= max[0] || min[1] >= max[1] {
+        return Err("nothing to preview".into());
+    }
+    let pad = 0.04 * (max[0] - min[0]).max(max[1] - min[1]);
+    let (w, h) = (max[0] - min[0] + 2.0 * pad, max[1] - min[1] + 2.0 * pad);
+    let scale = side as f32 / w.max(h);
+    let (cw, ch) = (
+        ((w * scale).round() as u32).max(1),
+        ((h * scale).round() as u32).max(1),
+    );
+    let mut canvas = RgbaImage::from_pixel(cw, ch, BACKGROUND);
+    let mut ordered: Vec<&Item> = items.iter().filter(|i| i.pinned.is_none()).collect();
+    ordered.sort_by_key(|i| !i.is_frame());
+    for item in ordered {
+        let x = ((item.pos[0] - min[0] + pad) * scale).round() as i64;
+        let y = ((item.pos[1] - min[1] + pad) * scale).round() as i64;
+        let iw = (item.size[0] * scale).round().max(1.0) as u32;
+        let ih = (item.size[1] * scale).round().max(1.0) as u32;
+        let fill = |canvas: &mut RgbaImage, rgb: [u8; 3]| {
+            let block = RgbaImage::from_pixel(iw, ih, Rgba([rgb[0], rgb[1], rgb[2], 255]));
+            imageops::overlay(canvas, &block, x, y);
+        };
+        match &item.kind {
+            Kind::Image => match shown_image(images_dir, item, Filter::for_item(item)) {
+                Ok(img) => {
+                    let img = img.thumbnail_exact(iw, ih).to_rgba8();
+                    imageops::overlay(&mut canvas, &img, x, y);
+                }
+                Err(_) => fill(&mut canvas, [60, 62, 66]),
+            },
+            Kind::Palette { colors } => {
+                let n = colors.len().max(1) as u32;
+                for (k, c) in colors.iter().enumerate() {
+                    let sw = (iw / n).max(1);
+                    let block = RgbaImage::from_pixel(sw, ih, Rgba([c[0], c[1], c[2], 255]));
+                    imageops::overlay(&mut canvas, &block, x + (k as u32 * sw) as i64, y);
+                }
+            }
+            Kind::Note { color, .. } => {
+                fill(
+                    &mut canvas,
+                    NOTE_COLORS[*color as usize % NOTE_COLORS.len()].0,
+                );
+            }
+            Kind::Frame { .. } => fill(&mut canvas, [44, 46, 52]),
+            _ => fill(&mut canvas, [52, 55, 60]),
+        }
+    }
+    Ok(canvas)
+}
+
 /// Renders `items` into one picture, the way an export does (no watermark when it's empty).
 pub fn render(
     images_dir: &Path,

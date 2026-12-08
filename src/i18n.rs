@@ -670,6 +670,7 @@ const SPANISH: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista de enfoque"),
     ("Compare side by side", "Comparar lado a lado"),
+    ("No preview yet", "Aún sin vista previa"),
     (
         "Back to normal color vision",
         "Vuelta a la visión normal del color",
@@ -1545,6 +1546,7 @@ const CATALAN: &[(&str, &str)] = &[
     // Right-click menu
     ("Focus view", "Vista d'enfocament"),
     ("Compare side by side", "Comparar una al costat de l'altra"),
+    ("No preview yet", "Encara sense previsualització"),
     (
         "Back to normal color vision",
         "Tornada a la visió normal del color",
@@ -1869,6 +1871,7 @@ mod tests {
             include_str!("app/loupe.rs"),
             include_str!("app/boardfiles.rs"),
             include_str!("app/tools.rs"),
+            include_str!("app/previews.rs"),
             include_str!("app/snip.rs"),
             include_str!("frames.rs"),
             include_str!("app/adjust.rs"),

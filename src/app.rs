@@ -32,6 +32,7 @@ mod minimap;
 mod motion;
 mod organize;
 mod pdfs;
+mod previews;
 mod slots;
 mod snip;
 mod sorting;
@@ -335,6 +336,8 @@ pub struct CoreBoardApp {
     anims: anim::Anims,
     /// A screen snip in progress.
     snipping: snip::Snipping,
+    /// Board previews shown in the Boards window, loaded when it opens.
+    previews: HashMap<std::path::PathBuf, Option<TextureHandle>>,
     /// A video was opened for grabbing frames: watch for them.
     watch_frames: bool,
     frames_polled: Instant,
@@ -439,6 +442,7 @@ impl CoreBoardApp {
             adjusting: None,
             anims: anim::Anims::new(),
             snipping: snip::Snipping::new(),
+            previews: HashMap::new(),
             watch_frames: false,
             frames_polled: Instant::now(),
         }
@@ -2350,6 +2354,8 @@ impl CoreBoardApp {
     fn open_boards_window(&mut self) {
         self.finish_edit();
         self.recent = boards::recent();
+        self.previews.clear();
+        self.refresh_preview();
         self.backups = self.store.backups();
         self.restore_day = self.backups.first().cloned();
         self.show_boards = true;
@@ -2427,14 +2433,15 @@ impl CoreBoardApp {
                 if others.is_empty() {
                     ui.label(egui::RichText::new(tr("No other boards yet")).weak());
                 }
-                for dir in others {
-                    let response = ui
-                        .button(boards::display_name(dir))
-                        .on_hover_text(dir.display().to_string());
-                    if response.clicked() {
-                        open = Some(dir.clone());
-                    }
-                }
+                let others: Vec<std::path::PathBuf> = others.into_iter().cloned().collect();
+                // Two rows show; more scroll.
+                egui::ScrollArea::vertical()
+                    .max_height(2.0 * (previews::CARD.y + 30.0))
+                    .show(ui, |ui| {
+                        if let Some(dir) = self.board_cards(ui, &others) {
+                            open = Some(dir);
+                        }
+                    });
                 ui.separator();
                 self.backup_controls(ui);
                 self.watch_controls(ui);
@@ -2533,6 +2540,8 @@ impl CoreBoardApp {
         self.finish_edit();
         self.save_now();
         self.store.collect_garbage(&self.board);
+        // The board being left gets an up-to-date preview for the Boards window.
+        self.refresh_preview();
 
         self.board = store.load();
         self.store = store;
@@ -3742,6 +3751,13 @@ impl CoreBoardApp {
 }
 
 impl eframe::App for CoreBoardApp {
+    /// Closing: the board's preview is brought up to date for next time.
+    fn on_exit(&mut self) {
+        if self.store.unreadable.is_none() {
+            previews::refresh_now(&self.store.dir, &self.board.items);
+        }
+    }
+
     /// Fully clear, so the board background alone decides how much desktop shows through.
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
         [0.0; 4]
@@ -4483,7 +4499,12 @@ mod folder_tests {
         std::fs::write(dir.join("notes.txt"), "not a picture").unwrap();
         let found: Vec<String> = pictures_in(&dir)
             .iter()
-            .map(|p| p.strip_prefix(&dir).unwrap().to_string_lossy().replace('\\', "/"))
+            .map(|p| {
+                p.strip_prefix(&dir)
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/")
+            })
             .collect();
         assert_eq!(found, ["a.png", "b.png", "poses/hands/c.png"]);
         assert_eq!(digit(Key::Num7), Some(7));
