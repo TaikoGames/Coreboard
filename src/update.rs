@@ -25,6 +25,11 @@ pub struct Latest {
     /// And in Catalan.
     #[serde(default)]
     pub notes_ca: Vec<String>,
+    /// And in French and Portuguese.
+    #[serde(default)]
+    pub notes_fr: Vec<String>,
+    #[serde(default)]
+    pub notes_pt: Vec<String>,
     #[serde(default)]
     pub page: Option<String>,
     /// The Windows installer, for one-click updates.
