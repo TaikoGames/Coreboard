@@ -15,6 +15,7 @@ pub enum Lang {
     Catalan,
     French,
     Portuguese,
+    German,
 }
 
 static CURRENT: AtomicU8 = AtomicU8::new(0);
@@ -27,6 +28,7 @@ pub fn apply(setting: &str) {
         "ca" => Lang::Catalan,
         "fr" => Lang::French,
         "pt" => Lang::Portuguese,
+        "de" => Lang::German,
         _ => system(),
     };
     CURRENT.store(lang as u8, Ordering::Relaxed);
@@ -43,6 +45,8 @@ pub fn system() -> Lang {
         Lang::French
     } else if locale.starts_with("pt") {
         Lang::Portuguese
+    } else if locale.starts_with("de") {
+        Lang::German
     } else {
         Lang::English
     }
@@ -54,6 +58,7 @@ pub fn current() -> Lang {
         2 => Lang::Catalan,
         3 => Lang::French,
         4 => Lang::Portuguese,
+        5 => Lang::German,
         _ => Lang::English,
     }
 }
@@ -66,6 +71,7 @@ pub fn tr(english: &'static str) -> &'static str {
         Lang::Catalan => catalan().get(english).copied().unwrap_or(english),
         Lang::French => french().get(english).copied().unwrap_or(english),
         Lang::Portuguese => portuguese().get(english).copied().unwrap_or(english),
+        Lang::German => german().get(english).copied().unwrap_or(english),
     }
 }
 
@@ -102,6 +108,11 @@ fn catalan() -> &'static HashMap<&'static str, &'static str> {
 fn french() -> &'static HashMap<&'static str, &'static str> {
     static TABLE: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     TABLE.get_or_init(|| FRENCH.iter().copied().collect())
+}
+
+fn german() -> &'static HashMap<&'static str, &'static str> {
+    static TABLE: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    TABLE.get_or_init(|| GERMAN.iter().copied().collect())
 }
 
 fn portuguese() -> &'static HashMap<&'static str, &'static str> {
@@ -3625,6 +3636,887 @@ const PORTUGUESE: &[(&str, &str)] = &[
     ("nudge 1 / 10 points", "mover 1 / 10 pontos"),
 ];
 
+/// English -> German, the same texts as the Spanish table.
+const GERMAN: &[(&str, &str)] = &[
+    ("Similar\nvalues", "Ähnliche\nWerte"),
+    ("Similar\npalette", "Ähnliche\nPalette"),
+    ("Search\nweb", "Im Web\nsuchen"),
+    ("Extract\npalette", "Palette\nextrahieren"),
+    ("Study\nview", "Studien-\nansicht"),
+    ("Guide", "Hilfslinie"),
+    ("Crop", "Zuschneiden"),
+    ("Note", "Notiz"),
+    ("Focus\nview", "Fokus-\nansicht"),
+    ("Link", "Link"),
+    ("Image\nslot", "Bild-\nplatz"),
+    ("Paste", "Einfügen"),
+    ("Fit\nview", "An Ansicht\nanpassen"),
+    ("Surprise\nme", "Überrasch\nmich"),
+    ("Help", "Hilfe"),
+    (
+        "{} locked item(s) kept · unlock with L",
+        "{} gesperrte(s) Element(e) bleibt/bleiben · mit L entsperren",
+    ),
+    ("Select images first", "Wählen Sie zuerst Bilder aus"),
+    ("Golden spiral turned", "Goldene Spirale gedreht"),
+    ("Value", "Wert"),
+    ("Duplicated", "Dupliziert"),
+    ("Duplicated {} items", "{} Elemente dupliziert"),
+    (
+        "Values: whole board in grayscale",
+        "Werte: ganzes Board in Graustufen",
+    ),
+    (
+        "Values: whole board in 3 tones",
+        "Werte: ganzes Board in 3 Tönen",
+    ),
+    ("Back to color", "Zurück zur Farbe"),
+    (
+        "Select images to extract colors from",
+        "Wählen Sie Bilder, aus denen Farben extrahiert werden sollen",
+    ),
+    ("Extracting colors…", "Farben werden extrahiert…"),
+    (
+        "Color extraction failed: {}",
+        "Farbextraktion fehlgeschlagen: {}",
+    ),
+    ("Crop done", "Zuschneiden fertig"),
+    (
+        "Select one image to crop",
+        "Wählen Sie ein Bild zum Zuschneiden aus",
+    ),
+    (
+        "Drag over the image to crop · Enter/Esc when done · Shift+X resets",
+        "Über das Bild ziehen zum Zuschneiden · Enter/Esc wenn fertig · Umschalt+X setzt zurück",
+    ),
+    ("Crop reset", "Zuschnitt zurückgesetzt"),
+    ("Untitled", "Ohne Titel"),
+    (
+        "Name this slot, e.g. Front view",
+        "Benennen Sie diesen Platz, z. B. Vorderansicht",
+    ),
+    (
+        "Add a caption, e.g. Sargent, 1885, rim light",
+        "Bildunterschrift hinzufügen, z. B. Sargent, 1885, Konturlicht",
+    ),
+    (
+        "That file isn't an image I can read",
+        "Diese Datei ist kein Bild, das ich lesen kann",
+    ),
+    (
+        "That isn't a picture I can read",
+        "Das ist kein Bild, das ich lesen kann",
+    ),
+    (
+        "Clipboard has no image",
+        "Die Zwischenablage enthält kein Bild",
+    ),
+    ("Downloading picture…", "Bild wird heruntergeladen…"),
+    (
+        "Couldn't get that picture: {}",
+        "Dieses Bild konnte nicht geladen werden: {}",
+    ),
+    ("all {} images", "alle {} Bilder"),
+    ("{} selected image(s)", "{} ausgewählte(s) Bild(er)"),
+    ("Export PNG", "PNG exportieren"),
+    ("Exports {} as one PNG.", "Exportiert {} als ein PNG."),
+    (
+        "Watermark text (leave empty for none):",
+        "Wasserzeichen-Text (leer lassen für keinen):",
+    ),
+    ("e.g. © Your Name", "z. B. © Ihr Name"),
+    ("Position", "Position"),
+    ("Opacity", "Deckkraft"),
+    ("Exporting…", "Wird exportiert…"),
+    ("Export", "Exportieren"),
+    ("Cancel", "Abbrechen"),
+    ("Saved to {}", "Gespeichert in {}"),
+    ("Change…", "Ändern…"),
+    ("Folder for exports", "Ordner für Exporte"),
+    ("Reset", "Zurücksetzen"),
+    ("Exported {}", "{} exportiert"),
+    ("✓ Exported {}", "✓ {} exportiert"),
+    ("Open folder", "Ordner öffnen"),
+    ("Export failed: {}", "Export fehlgeschlagen: {}"),
+    ("Image to find", "Zu suchendes Bild"),
+    (
+        "Select an image to find more like it",
+        "Wählen Sie ein Bild aus, um ähnliche zu finden",
+    ),
+    ("Find more", "Mehr finden"),
+    ("Similar values", "Ähnliche Werte"),
+    ("Similar palette", "Ähnliche Palette"),
+    ("Search the web", "Im Web suchen"),
+    ("value structure", "Wertstruktur"),
+    ("colors", "Farben"),
+    (
+        "Images on your other boards ranked by {}. Click one to copy it here.",
+        "Bilder auf deinen anderen Boards, sortiert nach {}. Klicke eins an, um es hierher zu kopieren.",
+    ),
+    ("Scanning your boards…", "Deine Boards werden durchsucht…"),
+    (
+        "No images on your other boards yet. Make more boards with Ctrl+O and drop references in; they'll show up here.",
+        "Noch keine Bilder auf deinen anderen Boards. Lege mit Strg+O weitere Boards an und ziehe Referenzen hinein – sie erscheinen dann hier.",
+    ),
+    (
+        "Couldn't read this image: {}",
+        "Dieses Bild konnte nicht gelesen werden: {}",
+    ),
+    (
+        "From {}\nClick to copy onto this board",
+        "Von {}\nKlicken, um auf dieses Board zu kopieren",
+    ),
+    (
+        "Opens an image search in your browser.",
+        "Öffnet eine Bildsuche in deinem Browser.",
+    ),
+    (
+        "Subject, e.g. oak tree at dusk",
+        "Motiv, z. B. Eiche bei Sonnenuntergang",
+    ),
+    ("Any color", "Beliebige Farbe"),
+    ("Black & white", "Schwarz-Weiß"),
+    ("{} (from this image)", "{} (aus diesem Bild)"),
+    ("Color", "Farbe"),
+    (
+        "Type a subject to search.",
+        "Gib ein Motiv ein, um zu suchen.",
+    ),
+    ("Can't read {}", "{} kann nicht gelesen werden"),
+    ("Boards", "Boards"),
+    ("New board", "Neues Board"),
+    ("Name, e.g. Character refs", "Name, z. B. Figurenreferenzen"),
+    ("Create", "Erstellen"),
+    (
+        "Open or create in a folder…",
+        "Ordner öffnen oder in einem Ordner erstellen…",
+    ),
+    ("Board folder", "Board-Ordner"),
+    ("Recent", "Zuletzt verwendet"),
+    ("No other boards yet", "Noch keine anderen Boards"),
+    ("Animations", "Animationen"),
+    (
+        "Glides, pops, swing and flicks. Turn off for a still board.",
+        "Gleiten, Aufpoppen, Schwingen und Werfen. Ausschalten für ein ruhiges Board.",
+    ),
+    ("Mini-map", "Minikarte"),
+    (
+        "An overview of the whole board in the corner, while part of it is off screen. Click or drag in it to go there.",
+        "Eine Übersicht des ganzen Boards in der Ecke, wenn ein Teil außerhalb des Bildschirms liegt. Klicken oder ziehen, um dorthin zu gelangen.",
+    ),
+    ("Close", "Schließen"),
+    ("Zoom out", "Verkleinern"),
+    ("Zoom in", "Vergrößern"),
+    ("Back to 100%", "Zurück auf 100 %"),
+    ("Fit everything (F)", "Alles einpassen (F)"),
+    ("Close the help (H)", "Hilfe schließen (H)"),
+    ("Shortcuts and help (H)", "Tastenkürzel und Hilfe (H)"),
+    ("Language", "Sprache"),
+    ("Automatic ({})", "Automatisch ({})"),
+    ("Can't open {}: {}", "{} kann nicht geöffnet werden: {}"),
+    ("Opened {}", "{} geöffnet"),
+    ("Save failed: {}", "Speichern fehlgeschlagen: {}"),
+    ("Saved", "Gespeichert"),
+    ("Drawings shown", "Zeichnungen angezeigt"),
+    ("Drawings hidden", "Zeichnungen ausgeblendet"),
+    (
+        "Color picker on: hover an image, click to copy its color",
+        "Farbpipette an: über ein Bild fahren, klicken, um die Farbe zu kopieren",
+    ),
+    ("Color picker off", "Farbpipette aus"),
+    ("Always on top: on", "Immer im Vordergrund: an"),
+    ("Always on top: off", "Immer im Vordergrund: aus"),
+    ("Opacity {}%", "Deckkraft {}%"),
+    ("Drop to fill “{}”", "Zum Füllen von „{}“ ablegen"),
+    (
+        "Drop to fill this slot",
+        "Zum Füllen dieses Platzes ablegen",
+    ),
+    (
+        "Drop images or files here, paste with Ctrl+V, or press N for a note",
+        "Bilder oder Dateien hier ablegen, mit Strg+V einfügen oder N für eine Notiz drücken",
+    ),
+    ("{} items", "{} Elemente"),
+    ("opacity {}%", "Deckkraft {}%"),
+    ("on top", "oben"),
+    (
+        "DRAW: drag anywhere, Esc when done",
+        "ZEICHNEN: überall ziehen, Esc wenn fertig",
+    ),
+    (
+        "VALUES: whole board in grayscale (Shift+B)",
+        "WERTE: ganzes Board in Graustufen (Umschalt+B)",
+    ),
+    (
+        "VALUES: whole board in 3 tones (Shift+B)",
+        "WERTE: ganzes Board in 3 Tönen (Umschalt+B)",
+    ),
+    (
+        "CROP: drag over the image, Enter when done",
+        "ZIEHEN über das Bild, Enter wenn fertig",
+    ),
+    ("{} selected", "{} ausgewählt"),
+    ("Empty note", "Leere Notiz"),
+    ("shortcuts", "Tastenkürzel"),
+    (
+        "Can't find {}: it was moved or deleted",
+        "{} kann nicht gefunden werden: Es wurde verschoben oder gelöscht",
+    ),
+    ("Couldn't open it: {}", "Kann nicht geöffnet werden: {}"),
+    ("Opening…", "Wird geöffnet…"),
+    ("Opening the PDF…", "PDF wird geöffnet…"),
+    ("it's password-protected", "ist passwortgeschützt"),
+    ("it couldn't be read", "konnte nicht gelesen werden"),
+    ("it has no pages", "hat keine Seiten"),
+    (
+        "Couldn't show the PDF's pages: {}",
+        "Die Seiten der PDF können nicht angezeigt werden: {}",
+    ),
+    (
+        "Added the first {} of {} pages from {}",
+        "Die ersten {} von {} Seiten aus {} hinzugefügt",
+    ),
+    ("Added {} pages from {}", "{} Seiten aus {} hinzugefügt"),
+    ("Opening the video…", "Video wird geöffnet…"),
+    ("Add a link", "Link hinzufügen"),
+    (
+        "Paste or type a web address",
+        "Webadresse einfügen oder eingeben",
+    ),
+    ("Add", "Hinzufügen"),
+    (
+        "Double-click the card to open the page.",
+        "Doppelklicken Sie auf die Karte, um die Seite zu öffnen.",
+    ),
+    (
+        "That doesn't look like a web address",
+        "Das sieht nicht nach einer Webadresse aus",
+    ),
+    ("Folder", "Ordner"),
+    ("Shortcut", "Verknüpfung"),
+    ("App", "App"),
+    (
+        "Draw: drag anywhere · Esc or D when done",
+        "Zeichnen: überall ziehen · Esc oder D wenn fertig",
+    ),
+    ("Drawing done", "Zeichnung fertig"),
+    ("Drawings cleared", "Zeichnungen entfernt"),
+    ("Clear", "Leeren"),
+    (
+        "Remove the drawings on the selected images",
+        "Zeichnungen auf den ausgewählten Bildern entfernen",
+    ),
+    ("Hide", "Ausblenden"),
+    ("Show", "Anzeigen"),
+    (
+        "Show or hide all drawings (Shift+D)",
+        "Alle Zeichnungen ein-/ausblenden (Umschalt+D)",
+    ),
+    ("Done", "Fertig"),
+    ("Esc or D", "Esc oder D"),
+    ("Pen", "Stift"),
+    ("Arrow", "Pfeil"),
+    ("Circle", "Kreis"),
+    ("Box", "Kasten"),
+    ("No images to focus on", "Keine Bilder zum Fokussieren"),
+    (
+        "Add some images first, then press S for a surprise",
+        "Füge zuerst einige Bilder hinzu und drücke dann S für eine Überraschung",
+    ),
+    (
+        "Surprise! From \u{201c}{}\u{201d}",
+        "Überraschung! Aus „{}“",
+    ),
+    ("image {} of {}", "Bild {} von {}"),
+    (
+        "← → step   S surprise   scroll zoom   drag pan   V C B M R study   Esc back",
+        "← → weiter   S Überraschung   Mausrad Zoom   Ziehen verschieben   V C B M R Studie   Esc zurück",
+    ),
+    ("Unlocked", "Entsperrt"),
+    ("Locked", "Gesperrt"),
+    ("Unpinned", "Nicht mehr angeheftet"),
+    ("Pinned to the screen", "Am Bildschirm angeheftet"),
+    (
+        "Select something to tag",
+        "Wählen Sie etwas zum Markieren aus",
+    ),
+    ("Tags · {} selected", "Markierungen · {} ausgewählt"),
+    ("No tags yet", "Noch keine Markierungen"),
+    ("Remove from the selection", "Aus der Auswahl entfernen"),
+    (
+        "Add a tag and press Enter",
+        "Markierung hinzufügen und Enter drücken",
+    ),
+    ("On this board", "Auf diesem Board"),
+    (
+        "Search tags, notes and frame titles",
+        "Markierungen, Notizen und Rahmentitel durchsuchen",
+    ),
+    ("{} found", "{} gefunden"),
+    ("Select", "Auswählen"),
+    (
+        "Select the matches and zoom to them (Enter)",
+        "Treffer auswählen und hineinzoomen (Enter)",
+    ),
+    ("Close search (Esc)", "Suche schließen (Esc)"),
+    (
+        "Select 3 or more items to space evenly",
+        "Wählen Sie 3 oder mehr Elemente zum gleichmäßigen Verteilen aus",
+    ),
+    ("Align", "Ausrichten"),
+    ("Space", "Abstand"),
+    ("Across", "Horizontal"),
+    ("Down", "Vertikal"),
+    ("Left", "Links"),
+    ("Center", "Mitte"),
+    ("Right", "Rechts"),
+    ("Top", "Oben"),
+    ("Middle", "Mitte"),
+    ("Bottom", "Unten"),
+    ("Filled “{}”", "„{}“ gefüllt"),
+    ("Slot filled", "Platz gefüllt"),
+    ("Drop an image here", "Bild hier ablegen"),
+    ("Checking…", "Wird geprüft…"),
+    ("Version {} is available", "Version {} ist verfügbar"),
+    (
+        "You're up to date ({})",
+        "Sie sind auf dem neuesten Stand ({})",
+    ),
+    (
+        "Core Board {} is the latest version",
+        "Core Board {} ist die neueste Version",
+    ),
+    ("Couldn't check: {}", "Prüfung fehlgeschlagen: {}"),
+    (
+        "Couldn't check for updates: {}",
+        "Update-Prüfung fehlgeschlagen: {}",
+    ),
+    (
+        "Update failed: {}. Opening the download page instead.",
+        "Update fehlgeschlagen: {}. Stattdessen wird die Download-Seite geöffnet.",
+    ),
+    ("Core Board {} is available", "Core Board {} ist verfügbar"),
+    ("(you have {})", "(Sie haben {})"),
+    ("Downloading the update…", "Update wird heruntergeladen…"),
+    ("Update now", "Jetzt aktualisieren"),
+    ("Download", "Herunterladen"),
+    (
+        "Downloads and installs it, then reopens Core Board. Your boards are saved first.",
+        "Lädt das Update herunter und installiert es, dann wird Core Board neu geöffnet. Ihre Boards werden vorher gespeichert.",
+    ),
+    ("Opens the download page", "Öffnet die Download-Seite"),
+    ("What's new", "Neuigkeiten"),
+    ("Later", "Später"),
+    ("Check for updates", "Nach Updates suchen"),
+    ("Download page", "Download-Seite"),
+    (
+        "mikibutler.ca/coreboard: every version, for Windows, macOS and Linux",
+        "mikibutler.ca/coreboard: alle Versionen für Windows, macOS und Linux",
+    ),
+    ("Show the update", "Update anzeigen"),
+    (
+        "Check for updates when Core Board starts",
+        "Beim Start von Core Board nach Updates suchen",
+    ),
+    (
+        "One small request to mikibutler.ca. Nothing about you or your boards is sent.",
+        "Eine kleine Anfrage an mikibutler.ca. Es werden keine Angaben zu Ihnen oder Ihren Boards gesendet.",
+    ),
+    (
+        "This board can't be opened in this version",
+        "Dieses Board kann in dieser Version nicht geöffnet werden",
+    ),
+    (
+        "It was probably saved by a newer Core Board. Your board is safe: this version won't change or save over it. Update Core Board to open it.",
+        "Es wurde wahrscheinlich mit einer neueren Core Board-Version gespeichert. Ihr Board ist sicher: Diese Version ändert oder überschreibt es nicht. Aktualisieren Sie Core Board, um es zu öffnen.",
+    ),
+    ("Details: {}", "Details: {}"),
+    ("Other boards…", "Andere Boards…"),
+    ("Can't watch {}: {}", "{} kann nicht überwacht werden: {}"),
+    (
+        "Watching {} · new images will appear here",
+        "{} wird überwacht · neue Bilder erscheinen hier",
+    ),
+    ("{} images", "{} Bilder"),
+    ("Added {} from {}", "{} aus {} hinzugefügt"),
+    ("Watching: {}", "Überwache: {}"),
+    ("Watch a folder", "Ordner überwachen"),
+    (
+        "New images saved there (screenshots, renders) appear on this board.",
+        "Neue Bilder, die dort gespeichert werden (Screenshots, Renderings), erscheinen auf diesem Board.",
+    ),
+    ("Choose folder…", "Ordner wählen…"),
+    ("Folder to watch", "Zu überwachender Ordner"),
+    ("or paste a folder path", "oder Ordnerpfad einfügen"),
+    ("Watch", "Überwachen"),
+    ("Watching {}", "Überwache {}"),
+    ("Can't read it: {}", "Kann nicht gelesen werden: {}"),
+    (
+        "Add the {} already there",
+        "{} bereits vorhandene hinzufügen",
+    ),
+    ("Stop watching", "Überwachung beenden"),
+    ("Normal view", "Normale Ansicht"),
+    ("Values: 3 tones", "Werte: 3 Töne"),
+    ("Values: 5 tones", "Werte: 5 Töne"),
+    ("Saturation map", "Sättigungskarte"),
+    ("Noise / detail map", "Rausch-/Detailkarte"),
+    (
+        "Squint (big shapes)",
+        "Zusammengekniffene Augen (große Formen)",
+    ),
+    ("No guide", "Keine Hilfslinie"),
+    ("Rule of thirds", "Drittel-Regel"),
+    ("Phi grid", "Phi-Gitter"),
+    ("Golden spiral", "Goldene Spirale"),
+    ("Diagonals + reciprocals", "Diagonalen + Gegendiagonalen"),
+    ("Center cross", "Mittelkreuz"),
+    ("Top left", "Oben links"),
+    ("Top right", "Oben rechts"),
+    ("Bottom left", "Unten links"),
+    ("Bottom right", "Unten rechts"),
+    ("Tiled", "Kachelung"),
+    ("Add & move around", "Hinzufügen & bewegen"),
+    ("Drag & drop / Ctrl+V", "Ziehen & ablegen / Strg+V"),
+    (
+        "add images, or any file as a card",
+        "Bilder oder beliebige Datei als Karte hinzufügen",
+    ),
+    ("Ctrl+V a web link", "Strg+V für einen Webverweis"),
+    (
+        "download its picture (or add a link)",
+        "dessen Bild herunterladen (oder Link hinzufügen)",
+    ),
+    ("Ctrl+click empty spot", "Strg+Klick auf leere Stelle"),
+    ("add a link card", "Linkkarte hinzufügen"),
+    ("Double-click a card", "Doppelklick auf eine Karte"),
+    ("open the file or link", "Datei oder Link öffnen"),
+    ("Scroll / pinch", "Scrollen / Pinch"),
+    ("zoom", "Zoomen"),
+    (
+        "Right/middle/Space drag",
+        "Ziehen mit rechter/mittlerer Taste oder Leertaste",
+    ),
+    ("pan", "Verschieben"),
+    (
+        "fit to view / zoom 100%",
+        "An Ansicht anpassen / 100 % Zoom",
+    ),
+    ("Drag empty space", "Leeren Bereich ziehen"),
+    ("box select", "Rahmenauswahl"),
+    ("Shift+click", "Umschalt+Klick"),
+    (
+        "add to / remove from selection",
+        "zur Auswahl hinzufügen / entfernen",
+    ),
+    ("Corner handle", "Eckgriff"),
+    ("resize", "Größe ändern"),
+    ("Del", "Entf"),
+    ("remove", "entfernen"),
+    ("undo / redo", "Rückgängig / Wiederholen"),
+    ("duplicate", "duplizieren"),
+    (
+        "copy as a picture, to paste in any app",
+        "als Bild kopieren, in jede App einfügbar",
+    ),
+    (
+        "Select something to copy",
+        "Wählen Sie etwas zum Kopieren aus",
+    ),
+    ("Couldn't copy: {}", "Kann nicht kopiert werden: {}"),
+    ("no clipboard", "keine Zwischenablage"),
+    (
+        "Copied: paste it in any app",
+        "Kopiert: in jede App einfügbar",
+    ),
+    (
+        "Copied {} items as one picture",
+        "{} Elemente als ein Bild kopiert",
+    ),
+    ("Arrange", "Anordnen"),
+    ("grid arrange / same height", "Raster / gleiche Höhe"),
+    ("Alt+arrows, Alt+C / M", "Alt+Pfeile, Alt+C / M"),
+    ("align", "ausrichten"),
+    ("space evenly", "gleichmäßig verteilen"),
+    ("Alt while dragging", "Alt beim Ziehen"),
+    ("move without snapping", "ohne Einrasten verschieben"),
+    ("lock / pin to screen", "sperren / am Bildschirm anheften"),
+    ("frame around selection", "Rahmen um Auswahl"),
+    ("group / ungroup", "gruppieren / Gruppierung aufheben"),
+    ("Ungrouped", "Gruppierung aufgehoben"),
+    ("Grouped {} items", "{} Elemente gruppiert"),
+    (
+        "Select 2 or more items to group",
+        "Wählen Sie 2 oder mehr Elemente zum Gruppieren aus",
+    ),
+    ("Images", "Bilder"),
+    (
+        "rotate 90° cw / ccw",
+        "um 90° im/gegen Uhrzeigersinn drehen",
+    ),
+    ("mirror", "spiegeln"),
+    (
+        "crop (drag) / reset crop",
+        "zuschneiden (ziehen) / Zuschnitt zurücksetzen",
+    ),
+    ("Double-click image", "Doppelklick auf Bild"),
+    ("caption", "Bildunterschrift"),
+    (
+        "focus view, ← → to step through",
+        "Fokusansicht, ← → zum Durchschalten",
+    ),
+    (
+        "surprise me: a random image",
+        "Überraschung: ein zufälliges Bild",
+    ),
+    ("Study", "Studie"),
+    (
+        "value, saturation, noise, squint",
+        "Wert, Sättigung, Rauschen, zusammengekniffene Augen",
+    ),
+    ("black & white", "Schwarz-Weiß"),
+    ("whole board in values", "ganzes Board als Werte"),
+    (
+        "composition guide / turn spiral",
+        "Komposition / Spirale drehen",
+    ),
+    (
+        "color picker (HSV + value); click copies it",
+        "Farbpipette (HSV + Wert); Klick kopiert die Farbe",
+    ),
+    ("6 / 10 color palette", "6 / 10 Farben Palette"),
+    ("Hold Q", "Q gedrückt halten"),
+    ("Hold Z", "Z gedrückt halten"),
+    (
+        "magnifier (scroll to change its zoom)",
+        "Lupe (Mausrad ändert die Vergrößerung)",
+    ),
+    (
+        "radial menu: find similar, web…",
+        "Radialmenü: ähnliche Bilder, Web…",
+    ),
+    ("Notes & drawing", "Notizen & Zeichnen"),
+    ("new note / note color", "neue Notiz / Notizfarbe"),
+    ("empty image slot", "leerer Bildplatz"),
+    ("Double-click", "Doppelklick"),
+    (
+        "edit a note, frame or slot",
+        "Notiz, Rahmen oder Platz bearbeiten",
+    ),
+    (
+        "draw (anywhere) / hide drawings",
+        "zeichnen (überall) / Zeichnungen ausblenden",
+    ),
+    ("Boards & window", "Boards & Fenster"),
+    (
+        "boards, updates, settings",
+        "Boards, Updates, Einstellungen",
+    ),
+    ("tags / search", "Tags / Suche"),
+    (
+        "export a PNG, or a PDF contact sheet",
+        "PNG oder PDF-Kontaktbogen exportieren",
+    ),
+    ("window opacity", "Fensterdeckkraft"),
+    ("always on top", "immer im Vordergrund"),
+    (
+        "show / hide this help",
+        "Tastenkürzel und Hilfe ein-/ausblenden",
+    ),
+    ("Focus view", "Fokusansicht"),
+    ("Compare side by side", "Nebeneinander vergleichen"),
+    ("No preview yet", "Noch keine Vorschau"),
+    (
+        "Back to normal color vision",
+        "Zurück zum normalen Farbsehen",
+    ),
+    (
+        "Color-blind check: deuteranopia (no green, the most common)",
+        "Farbenblindheit-Check: Deuteranopie (kein Grün, am häufigsten)",
+    ),
+    (
+        "Color-blind check: protanopia (no red)",
+        "Farbenblindheit-Check: Protanopie (kein Rot)",
+    ),
+    (
+        "Color-blind check: tritanopia (no blue, rare)",
+        "Farbenblindheit-Check: Tritanopie (kein Blau, selten)",
+    ),
+    ("Color-blind check", "Farbenblindheit-Check"),
+    (
+        "color-blind check (3 kinds), then back",
+        "Farbenblindheit-Check (3 Arten), dann zurück",
+    ),
+    (
+        "save a view / go back to it",
+        "eine Ansicht speichern / dorthin zurückkehren",
+    ),
+    (
+        "View {} saved: Ctrl+{} comes back here",
+        "Ansicht {} gespeichert: Strg+{} führt hierher zurück",
+    ),
+    ("View {}", "Ansicht {}"),
+    (
+        "No view {} yet: Ctrl+Shift+{} saves one",
+        "Noch keine Ansicht {}: Strg+Umschalt+{} speichert eine",
+    ),
+    (
+        "Added {} pictures from “{}”",
+        "{} Bilder aus „{}“ hinzugefügt",
+    ),
+    ("Ctrl+Shift+1…9 / Ctrl+1…9", "Strg+Umschalt+1…9 / Strg+1…9"),
+    ("Snip from the screen", "Ausschnitt vom Bildschirm"),
+    (
+        "snip part of the screen onto the board",
+        "einen Teil des Bildschirms auf das Board schneiden",
+    ),
+    ("Snip added", "Ausschnitt hinzugefügt"),
+    ("Snip cancelled", "Ausschnitt abgebrochen"),
+    ("Couldn't snip: {}", "Ausschnitt fehlgeschlagen: {}"),
+    (
+        "no screenshot tool found (install gnome-screenshot, spectacle or flameshot)",
+        "kein Screenshot-Werkzeug gefunden (installieren Sie gnome-screenshot, spectacle oder flameshot)",
+    ),
+    (
+        "Opening the video: “Add this frame” puts frames on the board",
+        "Video wird geöffnet: „Diesen Frame hinzufügen“ legt Frames auf das Board",
+    ),
+    ("{} frame(s) added", "{} Frame(s) hinzugefügt"),
+    (
+        "Add this frame to the board",
+        "Diesen Frame zum Board hinzufügen",
+    ),
+    (
+        "Enter grabs · , . step a frame · Space plays",
+        "Enter übernimmt · , . Frame für Frame · Leertaste abspielen",
+    ),
+    ("Adjust…", "Anpassen…"),
+    ("Adjust", "Anpassen"),
+    (
+        "Select a picture to adjust",
+        "Wählen Sie ein Bild zum Anpassen aus",
+    ),
+    ("{} pictures", "{} Bilder"),
+    ("Brightness", "Helligkeit"),
+    ("Contrast", "Kontrast"),
+    ("Saturation", "Sättigung"),
+    (
+        "The picture file isn't changed. Ctrl+Z undoes.",
+        "Die Bilddatei wird nicht verändert. Strg+Z macht es rückgängig.",
+    ),
+    (
+        "adjust brightness, contrast, saturation",
+        "Helligkeit, Kontrast und Sättigung anpassen",
+    ),
+    ("Report a problem…", "Problem melden…"),
+    ("Suggest an idea…", "Idee vorschlagen…"),
+    (
+        "Opens a short form on GitHub (needs a free GitHub account)",
+        "Öffnet ein kurzes Formular auf GitHub (ein kostenloses GitHub-Konto ist nötig)",
+    ),
+    ("Include perspective lines", "Perspektivlinien einschließen"),
+    ("Contact sheet (PDF)", "Kontaktbogen (PDF)"),
+    (
+        "The pictures in a neat grid with their captions, ready to print or send.",
+        "Die Bilder als ordentliches Raster mit ihren Bildunterschriften, bereit zum Drucken oder Senden.",
+    ),
+    ("Per row", "Pro Reihe"),
+    ("Paper", "Papier"),
+    ("Save PDF…", "PDF speichern…"),
+    (
+        "Select some pictures for the contact sheet",
+        "Wählen Sie Bilder für den Kontaktbogen aus",
+    ),
+    ("Save contact sheet", "Kontaktbogen speichern"),
+    ("Making the contact sheet…", "Kontaktbogen wird erstellt…"),
+    ("Letter", "Letter"),
+    ("{}  ·  page {} of {}", "{}  ·  Seite {} von {}"),
+    ("no pictures to put on it", "nichts zum Aufnehmen"),
+    (
+        "Measure: drag across something to use it as the unit (a head, say)",
+        "Messen: über etwas ziehen, um es als Einheit zu nehmen (z. B. einen Kopf)",
+    ),
+    ("Perspective lines removed", "Perspektivlinien entfernt"),
+    (
+        "Perspective: click where lines meet to add a vanishing point",
+        "Perspektive: auf die Stelle klicken, an der sich Linien treffen, um einen Fluchtpunkt hinzuzufügen",
+    ),
+    (
+        "Select one picture, then press J for perspective lines",
+        "Wählen Sie ein Bild aus und drücken Sie J für Perspektivlinien",
+    ),
+    (
+        "Select two or more pictures to sort",
+        "Wählen Sie zwei oder mehr Bilder zum Sortieren aus",
+    ),
+    (
+        "Sorted by color, grays last",
+        "Nach Farbe sortiert, Graustufen am Ende",
+    ),
+    ("Sorted from light to dark", "Von hell nach dunkel sortiert"),
+    (
+        "Three points at most: drag one to move it, Backspace removes",
+        "Höchstens drei Punkte: einen ziehen zum Verschieben, Rücktaste entfernt",
+    ),
+    (
+        "Unit set: now drag across anything to compare",
+        "Einheit festgelegt: Jetzt über etwas ziehen, um zu vergleichen",
+    ),
+    ("unit", "Einheit"),
+    (
+        "Measuring · drag across the unit (a head, say) · Shift keeps it straight · Esc done",
+        "Messen · über die Einheit ziehen (z. B. Kopf) · Umschalt hält gerade · Esc fertig",
+    ),
+    (
+        "Measuring · drag to compare · Backspace undo · Shift keeps it straight · Esc done",
+        "Messen · ziehen zum Vergleichen · Rücktaste rückgängig · Umschalt hält gerade · Esc fertig",
+    ),
+    (
+        "Perspective · click to add a vanishing point · drag to move · Backspace remove · Esc done",
+        "Perspektive · klicken für Fluchtpunkt · ziehen zum Verschieben · Rücktaste entfernen · Esc fertig",
+    ),
+    (
+        "measure: drag a unit, then compare lengths",
+        "messen: eine Einheit ziehen, dann Längen vergleichen",
+    ),
+    (
+        "perspective lines / remove them",
+        "Perspektivlinien / entfernen",
+    ),
+    (
+        "sort light to dark / by color",
+        "sortieren hell nach dunkel / nach Farbe",
+    ),
+    ("K", "K"),
+    ("J / Shift+J", "J / Umschalt+J"),
+    ("Alt+L / Alt+R", "Alt+L / Alt+R"),
+    (
+        "Overlay: [ ] see-through, Shift+drag and Shift+scroll to line them up",
+        "Überlagerung: [ ] Transparenz, Umschalt+ziehen und Umschalt+Mausrad zum Ausrichten",
+    ),
+    ("Side by side", "Nebeneinander"),
+    (
+        "O side by side   [ ] see-through   Shift+drag move   Shift+scroll size   Esc back",
+        "O nebeneinander   [ ] Transparenz   Umschalt+ziehen verschieben   Umschalt+Mausrad Größe   Esc zurück",
+    ),
+    (
+        "overlay · top picture {}% see-through",
+        "Überlagerung · oberes Bild {} % transparent",
+    ),
+    ("Line up again", "Neu ausrichten"),
+    ("Earlier versions", "Frühere Versionen"),
+    ("As it was on {}", "So wie am {}"),
+    ("Restore", "Wiederherstellen"),
+    (
+        "Puts the board back the way it was at the end of that day. Ctrl+Z undoes it.",
+        "Stellt das Board so wieder her, wie es am Ende dieses Tages war. Strg+Z macht es rückgängig.",
+    ),
+    (
+        "Back to how it was on {}. Ctrl+Z undoes it.",
+        "Zurück zum Stand vom {}. Strg+Z macht es rückgängig.",
+    ),
+    (
+        "That backup couldn't be read",
+        "Diese Sicherung kann nicht gelesen werden",
+    ),
+    ("{} s", "{} s"),
+    ("{} min", "{} Min."),
+    (
+        "Add some images first, then start gesture practice",
+        "Fügen Sie zuerst einige Bilder hinzu, dann starten Sie die Gestenübung",
+    ),
+    (
+        "Gesture practice: G changes the time, Space pauses",
+        "Gestenübung: G ändert die Zeit, Leertaste pausiert",
+    ),
+    (
+        "Gesture practice: {} per picture",
+        "Gestenübung: {} pro Bild",
+    ),
+    ("Gesture practice off", "Gestenübung aus"),
+    (
+        "gesture practice · picture {} · {} each",
+        "Gestenübung · Bild {} · je {}",
+    ),
+    (
+        "Space pause   → skip   G change time   Esc stop",
+        "Leertaste pausieren   → überspringen   G Zeit ändern   Esc beenden",
+    ),
+    ("paused", "pausiert"),
+    ("Gesture practice", "Gestenübung"),
+    ("gesture practice: timed drawing", "Zeichnung mit Zeitlimit"),
+    ("Save board as a file", "Board als Datei speichern"),
+    ("Open a board file", "Board-Datei öffnen"),
+    (
+        "Save this board as a file…",
+        "Dieses Board als Datei speichern…",
+    ),
+    ("Open a board file…", "Board-Datei öffnen…"),
+    (
+        "One file with the whole board and its pictures, to send to someone or keep as a backup",
+        "Eine Datei mit dem ganzen Board und seinen Bildern, zum Senden oder als Sicherung",
+    ),
+    (
+        "Saved \u{201c}{}\u{201d} with {} pictures",
+        "„{}“ mit {} Bildern gespeichert",
+    ),
+    (
+        "Couldn't save the board file: {}",
+        "Board-Datei konnte nicht gespeichert werden: {}",
+    ),
+    (
+        "Couldn't open that board file: {}",
+        "Diese Board-Datei konnte nicht geöffnet werden: {}",
+    ),
+    (
+        "save the board as one file",
+        "das Board als eine Datei speichern",
+    ),
+    (
+        "this isn't a Core Board file",
+        "dies ist keine Core Board-Datei",
+    ),
+    (
+        "it was made by a newer Core Board, or is damaged ({})",
+        "sie wurde von einer neueren Core Board-Version erstellt oder ist beschädigt ({})",
+    ),
+    ("it's too big", "sie ist zu groß"),
+    ("2 images + Enter", "2 Bilder + Enter"),
+    ("compare them side by side", "nebeneinander vergleichen"),
+    ("comparing 2 images", "Vergleich von 2 Bildern"),
+    ("Copied {}", "{} kopiert"),
+    (
+        "← → change the second   O overlay   scroll zoom both   drag pan both   Esc back",
+        "← → zweites Bild wechseln   O Überlagerung   Mausrad Zoom auf beiden   Ziehen verschiebt beide   Esc zurück",
+    ),
+    ("Copy", "Kopieren"),
+    ("Duplicate", "Duplizieren"),
+    ("Rotate", "Drehen"),
+    ("Mirror", "Spiegeln"),
+    ("Study view", "Studienansicht"),
+    ("Extract palette", "Palette extrahieren"),
+    ("Find similar", "Ähnliche finden"),
+    ("Caption", "Bildunterschrift"),
+    ("Open", "Öffnen"),
+    ("Edit text", "Text bearbeiten"),
+    ("Unlock", "Entsperren"),
+    ("Lock", "Sperren"),
+    ("Unpin from the screen", "Vom Bildschirm lösen"),
+    ("Pin to the screen", "Am Bildschirm anheften"),
+    ("Ungroup", "Gruppierung aufheben"),
+    ("Group", "Gruppieren"),
+    ("Delete", "Löschen"),
+    ("Add a note", "Notiz hinzufügen"),
+    ("Add an image slot", "Bildplatz hinzufügen"),
+    ("Fit everything", "Alles einpassen"),
+    ("Zoom 100%", "Zoom 100 %"),
+    ("Surprise me", "Überrasch mich"),
+    ("Boards…", "Boards…"),
+    ("Export PNG or PDF…", "PNG oder PDF exportieren…"),
+    ("Arrows / Shift+arrows", "Pfeile / Umschalt+Pfeile"),
+    ("nudge 1 / 10 points", "1 / 10 Punkte verschieben"),
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3683,6 +4575,9 @@ mod tests {
                 if words && !portuguese().contains_key(key.as_str()) {
                     missing.push(format!("(Portuguese) {key}"));
                 }
+                if words && !german().contains_key(key.as_str()) {
+                    missing.push(format!("(German) {key}"));
+                }
             }
         }
         assert!(missing.is_empty(), "no Spanish for: {missing:#?}");
@@ -3691,6 +4586,7 @@ mod tests {
             .chain(CATALAN)
             .chain(FRENCH)
             .chain(PORTUGUESE)
+            .chain(GERMAN)
         {
             assert_eq!(
                 en.matches("{}").count(),
@@ -3718,6 +4614,11 @@ mod tests {
             PORTUGUESE.len(),
             "an English line is listed twice"
         );
+        assert_eq!(
+            german().len(),
+            GERMAN.len(),
+            "an English line is listed twice"
+        );
         // Both translations cover exactly the same texts.
         let mut es: Vec<&str> = SPANISH.iter().map(|(en, _)| *en).collect();
         let mut ca: Vec<&str> = CATALAN.iter().map(|(en, _)| *en).collect();
@@ -3730,6 +4631,9 @@ mod tests {
         assert_eq!(es, ca);
         assert_eq!(es, fr);
         assert_eq!(es, pt);
+        let mut de: Vec<&str> = GERMAN.iter().map(|(en, _)| *en).collect();
+        de.sort_unstable();
+        assert_eq!(es, de);
     }
 
     /// The literal texts passed to `tr`/`trf`, plus those in the shortcut table and align
