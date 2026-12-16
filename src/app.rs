@@ -344,7 +344,24 @@ pub struct CoreBoardApp {
 }
 
 impl CoreBoardApp {
-    pub fn new(_cc: &eframe::CreationContext<'_>, mut store: Store) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>, mut store: Store) -> Self {
+        // Japanese characters: the default font has none, so a small Japanese font is added as a
+        // fallback (it only supplies the characters the default font lacks).
+        let mut fonts = egui::FontDefinitions::default();
+        fonts.font_data.insert(
+            "japanese".to_owned(),
+            std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+                "../assets/japanese.ttf"
+            ))),
+        );
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            fonts
+                .families
+                .entry(family)
+                .or_default()
+                .push("japanese".to_owned());
+        }
+        cc.egui_ctx.set_fonts(fonts);
         let (decoded_tx, decoded_rx) = channel();
         let (exported_tx, exported_rx) = channel();
         let (palette_tx, palette_rx) = channel();

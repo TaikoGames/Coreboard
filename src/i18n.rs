@@ -16,6 +16,7 @@ pub enum Lang {
     French,
     Portuguese,
     German,
+    Japanese,
 }
 
 static CURRENT: AtomicU8 = AtomicU8::new(0);
@@ -29,6 +30,7 @@ pub fn apply(setting: &str) {
         "fr" => Lang::French,
         "pt" => Lang::Portuguese,
         "de" => Lang::German,
+        "ja" => Lang::Japanese,
         _ => system(),
     };
     CURRENT.store(lang as u8, Ordering::Relaxed);
@@ -47,6 +49,8 @@ pub fn system() -> Lang {
         Lang::Portuguese
     } else if locale.starts_with("de") {
         Lang::German
+    } else if locale.starts_with("ja") {
+        Lang::Japanese
     } else {
         Lang::English
     }
@@ -59,6 +63,7 @@ pub fn current() -> Lang {
         3 => Lang::French,
         4 => Lang::Portuguese,
         5 => Lang::German,
+        6 => Lang::Japanese,
         _ => Lang::English,
     }
 }
@@ -72,6 +77,7 @@ pub fn tr(english: &'static str) -> &'static str {
         Lang::French => french().get(english).copied().unwrap_or(english),
         Lang::Portuguese => portuguese().get(english).copied().unwrap_or(english),
         Lang::German => german().get(english).copied().unwrap_or(english),
+        Lang::Japanese => japanese().get(english).copied().unwrap_or(english),
     }
 }
 
@@ -113,6 +119,11 @@ fn french() -> &'static HashMap<&'static str, &'static str> {
 fn german() -> &'static HashMap<&'static str, &'static str> {
     static TABLE: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
     TABLE.get_or_init(|| GERMAN.iter().copied().collect())
+}
+
+fn japanese() -> &'static HashMap<&'static str, &'static str> {
+    static TABLE: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    TABLE.get_or_init(|| JAPANESE.iter().copied().collect())
 }
 
 fn portuguese() -> &'static HashMap<&'static str, &'static str> {
@@ -4517,6 +4528,845 @@ const GERMAN: &[(&str, &str)] = &[
     ("nudge 1 / 10 points", "1 / 10 Punkte verschieben"),
 ];
 
+/// English -> Japanese, the same texts as the Spanish table.
+const JAPANESE: &[(&str, &str)] = &[
+    ("Similar\nvalues", "類似の\n明暗"),
+    ("Similar\npalette", "類似の\nパレット"),
+    ("Search\nweb", "Im Web\n検索"),
+    ("Extract\npalette", "パレットを\n抽出"),
+    ("Study\nview", "研究\nビュー"),
+    ("Guide", "ガイド"),
+    ("Crop", "切り抜き"),
+    ("Note", "メモ"),
+    ("Focus\nview", "フォーカス\nビュー"),
+    ("Link", "リンク"),
+    ("Image\nslot", "画像\nスロット"),
+    ("Paste", "貼り付け"),
+    ("Fit\nview", "表示に\n合わせる"),
+    ("Surprise\nme", "おまかせ\n表示"),
+    ("Help", "ヘルプ"),
+    (
+        "{} locked item(s) kept · unlock with L",
+        "{} 個のロックされた要素を残しました · L でロック解除",
+    ),
+    ("Select images first", "先に画像を選択してください"),
+    ("Golden spiral turned", "黄金比の螺旋を回転しました"),
+    ("Value", "明度"),
+    ("Duplicated", "複製しました"),
+    ("Duplicated {} items", "{} 個の要素を複製しました"),
+    (
+        "Values: whole board in grayscale",
+        "明暗: ボード全体をグレースケールで表示",
+    ),
+    (
+        "Values: whole board in 3 tones",
+        "明暗: ボード全体を3段階で表示",
+    ),
+    ("Back to color", "カラーに戻す"),
+    (
+        "Select images to extract colors from",
+        "色を抽出する画像を選択してください",
+    ),
+    ("Extracting colors…", "色を抽出しています…"),
+    ("Color extraction failed: {}", "色の抽出に失敗しました: {}"),
+    ("Crop done", "切り抜き完了"),
+    (
+        "Select one image to crop",
+        "切り抜く画像を1つ選択してください",
+    ),
+    (
+        "Drag over the image to crop · Enter/Esc when done · Shift+X resets",
+        "画像の上をドラッグして切り抜き · 完了は Enter/Esc · Shift+X でリセット",
+    ),
+    ("Crop reset", "切り抜きをリセットしました"),
+    ("Untitled", "無題"),
+    (
+        "Name this slot, e.g. Front view",
+        "このスロットに名前を付けてください（例: 正面）",
+    ),
+    (
+        "Add a caption, e.g. Sargent, 1885, rim light",
+        "キャプションを追加（例: Sargent, 1885, 輪郭光）",
+    ),
+    (
+        "That file isn't an image I can read",
+        "この読み込める画像ではありません",
+    ),
+    (
+        "That isn't a picture I can read",
+        "読み込める画像ではありません",
+    ),
+    ("Clipboard has no image", "クリップボードに画像がありません"),
+    ("Downloading picture…", "画像をダウンロード中…"),
+    (
+        "Couldn't get that picture: {}",
+        "その画像を取得できませんでした: {}",
+    ),
+    ("all {} images", "すべての {} 枚の画像"),
+    ("{} selected image(s)", "選択した {} 枚の画像"),
+    ("Export PNG", "PNG を書き出し"),
+    (
+        "Exports {} as one PNG.",
+        "{} を1つの PNG として書き出します。",
+    ),
+    (
+        "Watermark text (leave empty for none):",
+        "透かしのテキスト（空欄で透かしなし）:",
+    ),
+    ("e.g. © Your Name", "例: © あなたの名前"),
+    ("Position", "位置"),
+    ("Opacity", "不透明度"),
+    ("Exporting…", "書き出し中…"),
+    ("Export", "書き出し"),
+    ("Cancel", "キャンセル"),
+    ("Saved to {}", "保存先: {}"),
+    ("Change…", "変更…"),
+    ("Folder for exports", "書き出し先フォルダー"),
+    ("Reset", "リセット"),
+    ("Exported {}", "{} を書き出しました"),
+    ("✓ Exported {}", "✓ {} を書き出しました"),
+    ("Open folder", "フォルダーを開く"),
+    ("Export failed: {}", "書き出しに失敗しました: {}"),
+    ("Image to find", "検索する画像"),
+    (
+        "Select an image to find more like it",
+        "似た画像を探すには画像を選択してください",
+    ),
+    ("Find more", "さらに探す"),
+    ("Similar values", "類似の明暗"),
+    ("Similar palette", "類似のパレット"),
+    ("Search the web", "Web で検索"),
+    ("value structure", "明暗の構成"),
+    ("colors", "色"),
+    (
+        "Images on your other boards ranked by {}. Click one to copy it here.",
+        "他のボードの画像（{} で並べ替え）。クリックするとここにコピーされます。",
+    ),
+    ("Scanning your boards…", "ボードを検索しています…"),
+    (
+        "No images on your other boards yet. Make more boards with Ctrl+O and drop references in; they'll show up here.",
+        "他のボードにまだ画像がありません。Ctrl+O で別のボードを作って参考画像を入れると、ここに表示されます。",
+    ),
+    (
+        "Couldn't read this image: {}",
+        "この画像を読み込めませんでした: {}",
+    ),
+    (
+        "From {}\nClick to copy onto this board",
+        "{} から\nクリックでこのボードにコピー",
+    ),
+    (
+        "Opens an image search in your browser.",
+        "ブラウザーで画像検索を開きます。",
+    ),
+    (
+        "Subject, e.g. oak tree at dusk",
+        "題材（例: 夕暮れの樫の木）",
+    ),
+    ("Any color", "すべての色"),
+    ("Black & white", "白黒"),
+    ("{} (from this image)", "{}（この画像から）"),
+    ("Color", "カラー"),
+    (
+        "Type a subject to search.",
+        "検索する題材を入力してください。",
+    ),
+    ("Can't read {}", "{} を読み込めません"),
+    ("Boards", "ボード"),
+    ("New board", "新しいボード"),
+    ("Name, e.g. Character refs", "名前（例: キャラクター参考）"),
+    ("Create", "作成"),
+    (
+        "Open or create in a folder…",
+        "フォルダーを開く／フォルダーに作成…",
+    ),
+    ("Board folder", "ボードのフォルダー"),
+    ("Recent", "最近使ったもの"),
+    ("No other boards yet", "他のボードはまだありません"),
+    ("Animations", "アニメーション"),
+    (
+        "Glides, pops, swing and flicks. Turn off for a still board.",
+        "スライド、ポップ、揺れ、投げ動作。オフにすると静止したボードになります。",
+    ),
+    ("Mini-map", "ミニマップ"),
+    (
+        "An overview of the whole board in the corner, while part of it is off screen. Click or drag in it to go there.",
+        "ボード全体の概要を角に表示します（一部が画面外にあるとき）。クリックかドラッグで移動できます。",
+    ),
+    ("Close", "閉じる"),
+    ("Zoom out", "縮小"),
+    ("Zoom in", "拡大"),
+    ("Back to 100%", "100% に戻す"),
+    ("Fit everything (F)", "すべてを表示 (F)"),
+    ("Close the help (H)", "ヘルプを閉じる (H)"),
+    ("Shortcuts and help (H)", "ショートカットとヘルプ (H)"),
+    ("Language", "言語"),
+    ("Automatic ({})", "自動 ({})"),
+    ("Can't open {}: {}", "{} を開けません: {}"),
+    ("Opened {}", "{} を開きました"),
+    ("Save failed: {}", "保存に失敗しました: {}"),
+    ("Saved", "保存しました"),
+    ("Drawings shown", "描画を表示しました"),
+    ("Drawings hidden", "描画を非表示にしました"),
+    (
+        "Color picker on: hover an image, click to copy its color",
+        "スポイトオン: 画像の上にカーソルを置き、クリックで色をコピー",
+    ),
+    ("Color picker off", "スポイトオフ"),
+    ("Always on top: on", "常に手前に表示: オン"),
+    ("Always on top: off", "常に手前に表示: オフ"),
+    ("Opacity {}%", "不透明度 {}%"),
+    ("Drop to fill “{}”", "„{}“ を埋めるためにドロップ"),
+    (
+        "Drop to fill this slot",
+        "このスロットを埋めるためにドロップ",
+    ),
+    (
+        "Drop images or files here, paste with Ctrl+V, or press N for a note",
+        "ここに画像やファイルをドロップ、Ctrl+V で貼り付け、N でメモ",
+    ),
+    ("{} items", "{} 個の要素"),
+    ("opacity {}%", "不透明度 {}%"),
+    ("on top", "手前"),
+    (
+        "DRAW: drag anywhere, Esc when done",
+        "描画: どこでもドラッグ · 完了は Esc",
+    ),
+    (
+        "VALUES: whole board in grayscale (Shift+B)",
+        "明暗: ボード全体をグレースケール (Shift+B)",
+    ),
+    (
+        "VALUES: whole board in 3 tones (Shift+B)",
+        "明暗: ボード全体を3段階 (Shift+B)",
+    ),
+    (
+        "CROP: drag over the image, Enter when done",
+        "画像の上をドラッグ · 完了は Enter",
+    ),
+    ("{} selected", "{} 個選択中"),
+    ("Empty note", "空のメモ"),
+    ("shortcuts", "ショートカット"),
+    (
+        "Can't find {}: it was moved or deleted",
+        "{} が見つかりません。移動または削除されました",
+    ),
+    ("Couldn't open it: {}", "開けませんでした: {}"),
+    ("Opening…", "開いています…"),
+    ("Opening the PDF…", "PDF を開いています…"),
+    ("it's password-protected", "パスワードで保護されています"),
+    ("it couldn't be read", "読み込めませんでした"),
+    ("it has no pages", "ページがありません"),
+    (
+        "Couldn't show the PDF's pages: {}",
+        "PDF のページを表示できません: {}",
+    ),
+    (
+        "Added the first {} of {} pages from {}",
+        "{} のうち最初の {} ページを追加しました（全 {} ページ）",
+    ),
+    ("Added {} pages from {}", "{} から {} ページを追加しました"),
+    ("Opening the video…", "動画を開いています…"),
+    ("Add a link", "リンクを追加"),
+    (
+        "Paste or type a web address",
+        "Web アドレスを貼り付けるか入力",
+    ),
+    ("Add", "追加"),
+    (
+        "Double-click the card to open the page.",
+        "カードをダブルクリックするとページを開きます。",
+    ),
+    (
+        "That doesn't look like a web address",
+        "Web アドレスではないようです",
+    ),
+    ("Folder", "フォルダー"),
+    ("Shortcut", "ショートカット"),
+    ("App", "アプリ"),
+    (
+        "Draw: drag anywhere · Esc or D when done",
+        "描画: どこでもドラッグ · 完了は Esc または D",
+    ),
+    ("Drawing done", "描画完了"),
+    ("Drawings cleared", "描画を削除しました"),
+    ("Clear", "クリア"),
+    (
+        "Remove the drawings on the selected images",
+        "選択した画像の描画を削除",
+    ),
+    ("Hide", "非表示"),
+    ("Show", "表示"),
+    (
+        "Show or hide all drawings (Shift+D)",
+        "すべての描画の表示を切り替え (Shift+D)",
+    ),
+    ("Done", "完了"),
+    ("Esc or D", "Esc または D"),
+    ("Pen", "ペン"),
+    ("Arrow", "矢印"),
+    ("Circle", "円"),
+    ("Box", "ボックス"),
+    ("No images to focus on", "フォーカスする画像がありません"),
+    (
+        "Add some images first, then press S for a surprise",
+        "先に画像を追加し、S を押すとランダムに表示します",
+    ),
+    (
+        "Surprise! From \u{201c}{}\u{201d}",
+        "サプライズ！「{}」から",
+    ),
+    ("image {} of {}", "画像 {} / {}"),
+    (
+        "← → step   S surprise   scroll zoom   drag pan   V C B M R study   Esc back",
+        "← → 次へ   S サプライズ   ホイール ズーム   ドラッグ 移動   V C B M R 研究   Esc 戻る",
+    ),
+    ("Unlocked", "ロック解除"),
+    ("Locked", "ロック"),
+    ("Unpinned", "ピン留めを解除"),
+    ("Pinned to the screen", "画面に固定"),
+    (
+        "Select something to tag",
+        "マークする要素を選択してください",
+    ),
+    ("Tags · {} selected", "タグ · {} 個選択中"),
+    ("No tags yet", "タグはまだありません"),
+    ("Remove from the selection", "選択から外す"),
+    ("Add a tag and press Enter", "タグを追加して Enter を押す"),
+    ("On this board", "このボード内"),
+    (
+        "Search tags, notes and frame titles",
+        "タグ、メモ、フレームのタイトルを検索",
+    ),
+    ("{} found", "{} 件見つかりました"),
+    ("Select", "選択"),
+    (
+        "Select the matches and zoom to them (Enter)",
+        "一致する要素を選択してズーム (Enter)",
+    ),
+    ("Close search (Esc)", "検索を閉じる (Esc)"),
+    (
+        "Select 3 or more items to space evenly",
+        "3 個以上の要素を選択して等間隔に配置してください",
+    ),
+    ("Align", "整列"),
+    ("Space", "間隔"),
+    ("Across", "横"),
+    ("Down", "縦"),
+    ("Left", "左"),
+    ("Center", "中央"),
+    ("Right", "右"),
+    ("Top", "上"),
+    ("Middle", "中央"),
+    ("Bottom", "下"),
+    ("Filled “{}”", "„{}“ を配置しました"),
+    ("Slot filled", "スロットを埋めました"),
+    ("Drop an image here", "ここに画像をドロップ"),
+    ("Checking…", "確認中…"),
+    ("Version {} is available", "バージョン {} が利用できます"),
+    ("You're up to date ({})", "最新版です（{}）"),
+    (
+        "Core Board {} is the latest version",
+        "Core Board {} が最新版です",
+    ),
+    ("Couldn't check: {}", "確認できませんでした: {}"),
+    (
+        "Couldn't check for updates: {}",
+        "アップデートの確認に失敗しました: {}",
+    ),
+    (
+        "Update failed: {}. Opening the download page instead.",
+        "アップデートに失敗しました: {}。ダウンロードページを開きます。",
+    ),
+    ("Core Board {} is available", "Core Board {} が利用可能です"),
+    ("(you have {})", "（お使いのバージョン: {}）"),
+    ("Downloading the update…", "アップデートをダウンロード中…"),
+    ("Update now", "今すぐ更新"),
+    ("Download", "ダウンロード"),
+    (
+        "Downloads and installs it, then reopens Core Board. Your boards are saved first.",
+        "アップデートをダウンロードしてインストールし、Core Board を再起動します。ボードは先に保存されます。",
+    ),
+    ("Opens the download page", "ダウンロードページを開く"),
+    ("What's new", "新機能"),
+    ("Later", "後で"),
+    ("Check for updates", "アップデートを確認"),
+    ("Download page", "ダウンロードページ"),
+    (
+        "mikibutler.ca/coreboard: every version, for Windows, macOS and Linux",
+        "mikibutler.ca/coreboard: すべてのバージョン（Windows・macOS・Linux）",
+    ),
+    ("Show the update", "アップデートを表示"),
+    (
+        "Check for updates when Core Board starts",
+        "Core Board の起動時にアップデートを確認",
+    ),
+    (
+        "One small request to mikibutler.ca. Nothing about you or your boards is sent.",
+        "mikibutler.ca への小さな問い合わせです。あなたやボードの情報は送信されません。",
+    ),
+    (
+        "This board can't be opened in this version",
+        "このバージョンではこのボードを開けません",
+    ),
+    (
+        "It was probably saved by a newer Core Board. Your board is safe: this version won't change or save over it. Update Core Board to open it.",
+        "おそらく新しいバージョンの Core Board で保存されています。ボードは安全です。このバージョンでは変更や上書きをしません。開くには Core Board を更新してください。",
+    ),
+    ("Details: {}", "詳細: {}"),
+    ("Other boards…", "他のボード…"),
+    ("Can't watch {}: {}", "{} を監視できません: {}"),
+    (
+        "Watching {} · new images will appear here",
+        "{} を監視中 · 新しい画像はここに表示されます",
+    ),
+    ("{} images", "{} 枚の画像"),
+    ("Added {} from {}", "{} を {} から追加しました"),
+    ("Watching: {}", "監視中: {}"),
+    ("Watch a folder", "フォルダーを監視"),
+    (
+        "New images saved there (screenshots, renders) appear on this board.",
+        "そこに保存された新しい画像（スクリーンショット、レンダリングなど）がこのボードに表示されます。",
+    ),
+    ("Choose folder…", "フォルダーを選択…"),
+    ("Folder to watch", "監視するフォルダー"),
+    ("or paste a folder path", "またはフォルダーのパスを貼り付け"),
+    ("Watch", "監視"),
+    ("Watching {}", "{} を監視"),
+    ("Can't read it: {}", "読み込めません: {}"),
+    ("Add the {} already there", "すでにある {} 個を追加"),
+    ("Stop watching", "監視を停止"),
+    ("Normal view", "通常表示"),
+    ("Values: 3 tones", "明暗: 3段階"),
+    ("Values: 5 tones", "明暗: 5段階"),
+    ("Saturation map", "彩度マップ"),
+    ("Noise / detail map", "ノイズ／ディテールマップ"),
+    ("Squint (big shapes)", "目を細めた表示（大きな形）"),
+    ("No guide", "ガイドなし"),
+    ("Rule of thirds", "三分割法"),
+    ("Phi grid", "ファイグリッド"),
+    ("Golden spiral", "黄金比の螺旋"),
+    ("Diagonals + reciprocals", "対角線＋反対角線"),
+    ("Center cross", "中央の十字"),
+    ("Top left", "左上"),
+    ("Top right", "右上"),
+    ("Bottom left", "左下"),
+    ("Bottom right", "右下"),
+    ("Tiled", "タイル表示"),
+    ("Add & move around", "追加と移動"),
+    ("Drag & drop / Ctrl+V", "ドラッグ＆ドロップ / Ctrl+V"),
+    (
+        "add images, or any file as a card",
+        "画像や任意のファイルをカードとして追加",
+    ),
+    ("Ctrl+V a web link", "Ctrl+V で Web リンク"),
+    (
+        "download its picture (or add a link)",
+        "その画像をダウンロード（またはリンクを追加）",
+    ),
+    ("Ctrl+click empty spot", "Ctrl+クリック（空きスペース）"),
+    ("add a link card", "リンクカードを追加"),
+    ("Double-click a card", "カードをダブルクリック"),
+    ("open the file or link", "ファイルまたはリンクを開く"),
+    ("Scroll / pinch", "スクロール／ピンチ"),
+    ("zoom", "ズーム"),
+    ("Right/middle/Space drag", "右／中ボタン・Space＋ドラッグ"),
+    ("pan", "パン"),
+    ("fit to view / zoom 100%", "表示に合わせる／100% ズーム"),
+    ("Drag empty space", "空きスペースをドラッグ"),
+    ("box select", "範囲選択"),
+    ("Shift+click", "Shift+クリック"),
+    ("add to / remove from selection", "選択に追加／削除"),
+    ("Corner handle", "コーナーハンドル"),
+    ("resize", "リサイズ"),
+    ("Del", "Del"),
+    ("remove", "削除"),
+    ("undo / redo", "元に戻す／やり直し"),
+    ("duplicate", "複製"),
+    (
+        "copy as a picture, to paste in any app",
+        "画像としてコピー（どのアプリにも貼り付け可能）",
+    ),
+    (
+        "Select something to copy",
+        "コピーする要素を選択してください",
+    ),
+    ("Couldn't copy: {}", "コピーできません: {}"),
+    ("no clipboard", "クリップボードがありません"),
+    (
+        "Copied: paste it in any app",
+        "コピーしました: どのアプリにも貼り付けできます",
+    ),
+    (
+        "Copied {} items as one picture",
+        "{} 個の要素を1枚の画像としてコピーしました",
+    ),
+    ("Arrange", "整列"),
+    ("grid arrange / same height", "グリッド配置／高さをそろえる"),
+    ("Alt+arrows, Alt+C / M", "Alt+矢印, Alt+C / M"),
+    ("align", "揃える"),
+    ("space evenly", "等間隔に配置"),
+    ("Alt while dragging", "ドラッグ中の Alt"),
+    ("move without snapping", "スナップなしで移動"),
+    ("lock / pin to screen", "ロック／画面に固定"),
+    ("frame around selection", "選択範囲の周りに枠"),
+    ("group / ungroup", "グループ化／グループ解除"),
+    ("Ungrouped", "グループを解除しました"),
+    ("Grouped {} items", "{} 個の要素をグループ化しました"),
+    (
+        "Select 2 or more items to group",
+        "グループ化するには2つ以上選択してください",
+    ),
+    ("Images", "画像"),
+    ("rotate 90° cw / ccw", "90° 右／左に回転"),
+    ("mirror", "反転"),
+    (
+        "crop (drag) / reset crop",
+        "切り抜き（ドラッグ）／切り抜きリセット",
+    ),
+    ("Double-click image", "画像をダブルクリック"),
+    ("caption", "キャプション"),
+    (
+        "focus view, ← → to step through",
+        "フォーカスビュー、← → で切り替え",
+    ),
+    ("surprise me: a random image", "サプライズ：ランダムな画像"),
+    ("Study", "研究"),
+    (
+        "value, saturation, noise, squint",
+        "明度、彩度、ノイズ、目を細めた表示",
+    ),
+    ("black & white", "白黒"),
+    ("whole board in values", "ボード全体を明暗で表示"),
+    ("composition guide / turn spiral", "構図ガイド／螺旋を回転"),
+    (
+        "color picker (HSV + value); click copies it",
+        "スポイト（HSV＋明度）; クリックで色をコピー",
+    ),
+    ("6 / 10 color palette", "6／10色のパレット"),
+    ("Hold Q", "Q を押し続ける"),
+    ("Hold Z", "Z を押し続ける"),
+    (
+        "magnifier (scroll to change its zoom)",
+        "ルーペ（ホイールで倍率を変更）",
+    ),
+    (
+        "radial menu: find similar, web…",
+        "円形メニュー: 類似画像、Web…",
+    ),
+    ("Notes & drawing", "メモと描画"),
+    ("new note / note color", "新しいメモ／メモの色"),
+    ("empty image slot", "空の画像スロット"),
+    ("Double-click", "ダブルクリック"),
+    (
+        "edit a note, frame or slot",
+        "メモ・フレーム・スロットを編集",
+    ),
+    (
+        "draw (anywhere) / hide drawings",
+        "描画（どこでも）／描画を非表示",
+    ),
+    ("Boards & window", "ボードとウィンドウ"),
+    ("boards, updates, settings", "ボード、アップデート、設定"),
+    ("tags / search", "タグ／検索"),
+    (
+        "export a PNG, or a PDF contact sheet",
+        "PNG または PDF のコンタクトシートを書き出し",
+    ),
+    ("window opacity", "ウィンドウの不透明度"),
+    ("always on top", "常に手前に表示"),
+    ("show / hide this help", "ヘルプを表示／非表示"),
+    ("Focus view", "フォーカスビュー"),
+    ("Compare side by side", "並べて比較"),
+    ("No preview yet", "まだプレビューがありません"),
+    ("Back to normal color vision", "通常の色覚表示に戻す"),
+    (
+        "Color-blind check: deuteranopia (no green, the most common)",
+        "色覚チェック: 緑が見えない（デューテラノピア、最も一般的）",
+    ),
+    (
+        "Color-blind check: protanopia (no red)",
+        "色覚チェック: 赤が見えない（プロタノピア）",
+    ),
+    (
+        "Color-blind check: tritanopia (no blue, rare)",
+        "色覚チェック: 青が見えない（トリタノピア、まれ）",
+    ),
+    ("Color-blind check", "色覚チェック"),
+    (
+        "color-blind check (3 kinds), then back",
+        "色覚チェック（3種類）、その後戻る",
+    ),
+    (
+        "save a view / go back to it",
+        "ビューを保存／そのビューに戻る",
+    ),
+    (
+        "View {} saved: Ctrl+{} comes back here",
+        "ビュー {} を保存しました: Ctrl+{} で戻ります",
+    ),
+    ("View {}", "ビュー {}"),
+    (
+        "No view {} yet: Ctrl+Shift+{} saves one",
+        "ビュー {} はまだありません: Ctrl+Shift+{} で保存",
+    ),
+    (
+        "Added {} pictures from “{}”",
+        "„{}“ から {} 枚の画像を追加しました",
+    ),
+    ("Ctrl+Shift+1…9 / Ctrl+1…9", "Ctrl+Shift+1…9 / Ctrl+1…9"),
+    ("Snip from the screen", "画面の一部を切り取り"),
+    (
+        "snip part of the screen onto the board",
+        "画面の一部を切り取って、ボードに追加",
+    ),
+    ("Snip added", "切り取りを追加しました"),
+    ("Snip cancelled", "切り取りをキャンセルしました"),
+    ("Couldn't snip: {}", "切り取りに失敗しました: {}"),
+    (
+        "no screenshot tool found (install gnome-screenshot, spectacle or flameshot)",
+        "スクリーンショットツールが見つかりません（gnome-screenshot、spectacle、flameshot のいずれかをインストールしてください）",
+    ),
+    (
+        "Opening the video: “Add this frame” puts frames on the board",
+        "動画を開いています: 「このフレームを追加」でフレームをボードに追加します",
+    ),
+    ("{} frame(s) added", "{} 枚のフレームを追加しました"),
+    ("Add this frame to the board", "このフレームをボードに追加"),
+    (
+        "Enter grabs · , . step a frame · Space plays",
+        "Enter で取り込み · , . コマ送り · Space で再生",
+    ),
+    ("Adjust…", "調整…"),
+    ("Adjust", "調整"),
+    (
+        "Select a picture to adjust",
+        "調整する画像を選択してください",
+    ),
+    ("{} pictures", "{} 枚の画像"),
+    ("Brightness", "明るさ"),
+    ("Contrast", "コントラスト"),
+    ("Saturation", "彩度"),
+    (
+        "The picture file isn't changed. Ctrl+Z undoes.",
+        "画像ファイルは変更されません。Ctrl+Z で元に戻せます。",
+    ),
+    (
+        "adjust brightness, contrast, saturation",
+        "明るさ、コントラスト、彩度を調整",
+    ),
+    ("Report a problem…", "問題を報告…"),
+    ("Suggest an idea…", "アイデアを提案…"),
+    (
+        "Opens a short form on GitHub (needs a free GitHub account)",
+        "GitHub で短いフォームを開きます（無料の GitHub アカウントが必要です）",
+    ),
+    ("Include perspective lines", "パースペクティブ線を含める"),
+    ("Contact sheet (PDF)", "コンタクトシート（PDF）"),
+    (
+        "The pictures in a neat grid with their captions, ready to print or send.",
+        "画像をキャプション付きのきれいなグリッドにまとめ、印刷や送付に使えます。",
+    ),
+    ("Per row", "1行あたり"),
+    ("Paper", "用紙"),
+    ("Save PDF…", "PDF を保存…"),
+    (
+        "Select some pictures for the contact sheet",
+        "コンタクトシートにする画像を選択してください",
+    ),
+    ("Save contact sheet", "コンタクトシートを保存"),
+    (
+        "Making the contact sheet…",
+        "コンタクトシートを作成しています…",
+    ),
+    ("Letter", "レター"),
+    ("{}  ·  page {} of {}", "{}  ·  ページ {} / {}"),
+    ("no pictures to put on it", "載せるものがありません"),
+    (
+        "Measure: drag across something to use it as the unit (a head, say)",
+        "計測: 基準にしたいもの（頭など）をドラッグして単位を設定",
+    ),
+    (
+        "Perspective lines removed",
+        "パースペクティブ線を削除しました",
+    ),
+    (
+        "Perspective: click where lines meet to add a vanishing point",
+        "パースペクティブ: 線が交わる場所をクリックして消失点を追加",
+    ),
+    (
+        "Select one picture, then press J for perspective lines",
+        "画像を1つ選択して J を押すとパースペクティブ線を表示します",
+    ),
+    (
+        "Select two or more pictures to sort",
+        "並べ替えるには2つ以上の画像を選択してください",
+    ),
+    (
+        "Sorted by color, grays last",
+        "色で並べ替え（グレーは最後）",
+    ),
+    ("Sorted from light to dark", "明るい順に並べ替えました"),
+    (
+        "Three points at most: drag one to move it, Backspace removes",
+        "消失点は最大3つまでです: ドラッグで移動、Backspace で削除",
+    ),
+    (
+        "Unit set: now drag across anything to compare",
+        "単位を設定しました: 比べたいものをドラッグしてください",
+    ),
+    ("unit", "単位"),
+    (
+        "Measuring · drag across the unit (a head, say) · Shift keeps it straight · Esc done",
+        "計測 · 単位をドラッグ（頭など）· Shift で水平・垂直 · Esc で完了",
+    ),
+    (
+        "Measuring · drag to compare · Backspace undo · Shift keeps it straight · Esc done",
+        "計測 · ドラッグで比較 · Backspace で取り消し · Shift で水平・垂直 · Esc で完了",
+    ),
+    (
+        "Perspective · click to add a vanishing point · drag to move · Backspace remove · Esc done",
+        "パースペクティブ · クリックで消失点を追加 · ドラッグで移動 · Backspace で削除 · Esc で完了",
+    ),
+    (
+        "measure: drag a unit, then compare lengths",
+        "計測: 単位をドラッグしてから長さを比べる",
+    ),
+    (
+        "perspective lines / remove them",
+        "パースペクティブ線／削除",
+    ),
+    ("sort light to dark / by color", "明るい順／色で並べ替え"),
+    ("K", "K"),
+    ("J / Shift+J", "J / Shift+J"),
+    ("Alt+L / Alt+R", "Alt+L / Alt+R"),
+    (
+        "Overlay: [ ] see-through, Shift+drag and Shift+scroll to line them up",
+        "重ね合わせ: [ ] 透明度、Shift+ドラッグ・Shift+ホイールで位置合わせ",
+    ),
+    ("Side by side", "並べて表示"),
+    (
+        "O side by side   [ ] see-through   Shift+drag move   Shift+scroll size   Esc back",
+        "O 並べて表示   [ ] 透明度   Shift+ドラッグ 移動   Shift+ホイール サイズ   Esc 戻る",
+    ),
+    (
+        "overlay · top picture {}% see-through",
+        "重ね合わせ · 上の画像 {}% 透過",
+    ),
+    ("Line up again", "位置をリセット"),
+    ("Earlier versions", "過去のバージョン"),
+    ("As it was on {}", "{} 時点の状態"),
+    ("Restore", "復元"),
+    (
+        "Puts the board back the way it was at the end of that day. Ctrl+Z undoes it.",
+        "その日の終わりの状態に戻します。Ctrl+Z で元に戻せます。",
+    ),
+    (
+        "Back to how it was on {}. Ctrl+Z undoes it.",
+        "{} の状態に戻しました。Ctrl+Z で元に戻せます。",
+    ),
+    (
+        "That backup couldn't be read",
+        "このバックアップは読み込めません",
+    ),
+    ("{} s", "{} 秒"),
+    ("{} min", "{} 分"),
+    (
+        "Add some images first, then start gesture practice",
+        "先に画像を追加してから、ジェスチャー練習を始めてください",
+    ),
+    (
+        "Gesture practice: G changes the time, Space pauses",
+        "ジェスチャー練習: G で時間を変更、Space で一時停止",
+    ),
+    (
+        "Gesture practice: {} per picture",
+        "ジェスチャー練習: 1枚 {}",
+    ),
+    ("Gesture practice off", "ジェスチャー練習オフ"),
+    (
+        "gesture practice · picture {} · {} each",
+        "ジェスチャー練習 · {} 枚目 · 各 {}",
+    ),
+    (
+        "Space pause   → skip   G change time   Esc stop",
+        "Space 一時停止   → スキップ   G 時間変更   Esc 終了",
+    ),
+    ("paused", "一時停止中"),
+    ("Gesture practice", "ジェスチャー練習"),
+    ("gesture practice: timed drawing", "時間制限付きの描画"),
+    ("Save board as a file", "ボードをファイルに保存"),
+    ("Open a board file", "ボードファイルを開く"),
+    (
+        "Save this board as a file…",
+        "このボードをファイルとして保存…",
+    ),
+    ("Open a board file…", "ボードファイルを開く…"),
+    (
+        "One file with the whole board and its pictures, to send to someone or keep as a backup",
+        "ボード全体と画像を1つのファイルにまとめます（送付やバックアップに）",
+    ),
+    (
+        "Saved \u{201c}{}\u{201d} with {} pictures",
+        "„{}“ を {} 枚の画像とともに保存しました",
+    ),
+    (
+        "Couldn't save the board file: {}",
+        "ボードファイルを保存できませんでした: {}",
+    ),
+    (
+        "Couldn't open that board file: {}",
+        "このボードファイルを開けませんでした: {}",
+    ),
+    (
+        "save the board as one file",
+        "ボードを1つのファイルとして保存",
+    ),
+    (
+        "this isn't a Core Board file",
+        "Core Board のファイルではありません",
+    ),
+    (
+        "it was made by a newer Core Board, or is damaged ({})",
+        "新しいバージョンの Core Board で作成されたか、破損しています（{}）",
+    ),
+    ("it's too big", "ファイルが大きすぎます"),
+    ("2 images + Enter", "2枚の画像 + Enter"),
+    ("compare them side by side", "並べて比較"),
+    ("comparing 2 images", "2枚の画像を比較中"),
+    ("Copied {}", "{} をコピーしました"),
+    (
+        "← → change the second   O overlay   scroll zoom both   drag pan both   Esc back",
+        "← → 2枚目を変更   O 重ね合わせ   ホイール 両方ズーム   ドラッグ 両方移動   Esc 戻る",
+    ),
+    ("Copy", "コピー"),
+    ("Duplicate", "複製"),
+    ("Rotate", "回転"),
+    ("Mirror", "反転"),
+    ("Study view", "研究ビュー"),
+    ("Extract palette", "パレットを抽出"),
+    ("Find similar", "類似画像を探す"),
+    ("Caption", "キャプション"),
+    ("Open", "開く"),
+    ("Edit text", "テキストを編集"),
+    ("Unlock", "ロック解除"),
+    ("Lock", "ロック"),
+    ("Unpin from the screen", "画面から外す"),
+    ("Pin to the screen", "画面に固定"),
+    ("Ungroup", "グループ解除"),
+    ("Group", "グループ化"),
+    ("Delete", "削除"),
+    ("Add a note", "メモを追加"),
+    ("Add an image slot", "画像スロットを追加"),
+    ("Fit everything", "すべてを表示"),
+    ("Zoom 100%", "ズーム 100%"),
+    ("Surprise me", "サプライズ"),
+    ("Boards…", "ボード…"),
+    ("Export PNG or PDF…", "PNG または PDF を書き出し…"),
+    ("Arrows / Shift+arrows", "矢印／Shift+矢印"),
+    ("nudge 1 / 10 points", "1／10 ポイント移動"),
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4578,6 +5428,9 @@ mod tests {
                 if words && !german().contains_key(key.as_str()) {
                     missing.push(format!("(German) {key}"));
                 }
+                if words && !japanese().contains_key(key.as_str()) {
+                    missing.push(format!("(Japanese) {key}"));
+                }
             }
         }
         assert!(missing.is_empty(), "no Spanish for: {missing:#?}");
@@ -4587,6 +5440,7 @@ mod tests {
             .chain(FRENCH)
             .chain(PORTUGUESE)
             .chain(GERMAN)
+            .chain(JAPANESE)
         {
             assert_eq!(
                 en.matches("{}").count(),
@@ -4634,6 +5488,9 @@ mod tests {
         let mut de: Vec<&str> = GERMAN.iter().map(|(en, _)| *en).collect();
         de.sort_unstable();
         assert_eq!(es, de);
+        let mut ja: Vec<&str> = JAPANESE.iter().map(|(en, _)| *en).collect();
+        ja.sort_unstable();
+        assert_eq!(es, ja);
     }
 
     /// The literal texts passed to `tr`/`trf`, plus those in the shortcut table and align

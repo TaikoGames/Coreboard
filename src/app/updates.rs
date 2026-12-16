@@ -75,6 +75,7 @@ impl CoreBoardApp {
             crate::i18n::Lang::French => "Français",
             crate::i18n::Lang::Portuguese => "Português",
             crate::i18n::Lang::German => "Deutsch",
+            crate::i18n::Lang::Japanese => "日本語",
             crate::i18n::Lang::English => "English",
         };
         let name = |code: &str| match code {
@@ -84,6 +85,7 @@ impl CoreBoardApp {
             "fr" => "Français".to_string(),
             "pt" => "Português".to_string(),
             "de" => "Deutsch".to_string(),
+            "ja" => "日本語".to_string(),
             _ => trf("Automatic ({})", &[&auto]),
         };
         let before = self.language.clone();
@@ -92,7 +94,7 @@ impl CoreBoardApp {
             egui::ComboBox::from_id_salt("language")
                 .selected_text(name(&self.language))
                 .show_ui(ui, |ui| {
-                    for code in ["auto", "en", "es", "ca", "fr", "pt", "de"] {
+                    for code in ["auto", "en", "es", "ca", "fr", "pt", "de", "ja"] {
                         ui.selectable_value(&mut self.language, code.to_string(), name(code));
                     }
                 });
@@ -231,6 +233,9 @@ impl CoreBoardApp {
                             }
                             crate::i18n::Lang::German if !latest.notes_de.is_empty() => {
                                 &latest.notes_de
+                            }
+                            crate::i18n::Lang::Japanese if !latest.notes_ja.is_empty() => {
+                                &latest.notes_ja
                             }
                             _ => &latest.notes,
                         };

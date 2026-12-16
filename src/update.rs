@@ -33,6 +33,8 @@ pub struct Latest {
     #[serde(default)]
     pub notes_de: Vec<String>,
     #[serde(default)]
+    pub notes_ja: Vec<String>,
+    #[serde(default)]
     pub page: Option<String>,
     /// The Windows installer, for one-click updates.
     #[serde(default)]
