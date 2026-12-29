@@ -2384,6 +2384,7 @@ impl CoreBoardApp {
         }
         let mut open: Option<std::path::PathBuf> = None;
         let (mut save_file, mut open_file) = (false, false);
+        let mut starter: Option<crate::starter::Starter> = None;
         let mut close = ctx.input(|i| i.key_pressed(Key::Escape));
         let current = self
             .store
@@ -2436,6 +2437,29 @@ impl CoreBoardApp {
                         open_file = true;
                     }
                 });
+                ui.add_space(4.0);
+                ui.label(tr("Starter boards"));
+                ui.horizontal(|ui| {
+                    if ui
+                        .button(tr("Physics destruction"))
+                        .on_hover_text(tr(
+                            "Sections to fill in for props that break: impact, fracture, \
+                             collisions, debris",
+                        ))
+                        .clicked()
+                    {
+                        starter = Some(crate::starter::Starter::Physics);
+                    }
+                    if ui
+                        .button(tr("Racing"))
+                        .on_hover_text(tr(
+                            "Sections to fill in for a race: car, track, lighting, motion, crash",
+                        ))
+                        .clicked()
+                    {
+                        starter = Some(crate::starter::Starter::Racing);
+                    }
+                });
                 if ui.button(tr("Open or create in a folder…")).clicked()
                     && let Some(dir) = rfd::FileDialog::new()
                         .set_title(tr("Board folder"))
@@ -2486,6 +2510,24 @@ impl CoreBoardApp {
                 ui.add_space(6.0);
                 close |= ui.button(tr("Close")).clicked();
             });
+        if let Some(kind) = starter {
+            // A starter board is written the first time it's chosen; after that the same board
+            // is opened, so anything the artist added is never overwritten.
+            let dir = boards::boards_root()
+                .join(boards::folder_name(kind.name()).unwrap_or_else(|| kind.name().into()));
+            if !dir.exists() {
+                let made = crate::board::Store::open(dir.clone())
+                    .and_then(|store| store.save(&kind.board()));
+                if let Err(err) = made {
+                    self.toast(trf("Couldn't make {}: {}", &[&kind.name(), &err]));
+                    open = None;
+                } else {
+                    open = Some(dir);
+                }
+            } else {
+                open = Some(dir);
+            }
+        }
         if let Some(dir) = open {
             self.switch_board(ctx, dir);
             close = true;

@@ -14,6 +14,7 @@ mod library;
 mod pdf;
 mod perspective;
 mod player;
+mod starter;
 mod update;
 mod web;
 
